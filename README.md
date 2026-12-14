@@ -6,7 +6,7 @@ Personal portfolio showcasing my software engineering work and projects.
 
 ## Tech Stack
 
-- React + TypeScript
+- React + TypeScript with Vite
 - Framer Motion for animations
 - Netlify for hosting
 - Custom CSS (Grid, Flexbox)
@@ -14,11 +14,15 @@ Personal portfolio showcasing my software engineering work and projects.
 ## Local Development
 
 ```bash
-# Install dependencies
-npm install
+# Use Node 24 and install the locked dependencies
+npm ci
 
 # Start dev server
 npm start
+
+# Run tests and audit dependencies
+npm test
+npm audit
 
 # Build for production
 npm run build
@@ -44,7 +48,7 @@ portfolio/
 
 ## Deployment
 
-Deployed on Netlify with automatic builds from main branch.
+Netlify publishes the static site from the build directory.
 
 Build command: `npm run build`  
 Publish directory: `build`

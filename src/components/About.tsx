@@ -53,7 +53,7 @@ const About: React.FC = () => {
             <div className="image-wrapper">
               <div className="image-inner">
                 <img
-                  src={process.env.PUBLIC_URL + '/LinkedInHeadshot.jpg'}
+                  src={`${import.meta.env.BASE_URL}LinkedInHeadshot.jpg`}
                   alt="Wasif Siddique"
                   className="about-image"
                 />

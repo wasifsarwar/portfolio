@@ -26,7 +26,7 @@ const Contact: React.FC = () => {
 
   const contactLinks: ContactLink[] = [
     {
-      href: `${process.env.PUBLIC_URL}/resume/Wasif_Sarwar_Siddique_Resume.pdf`,
+      href: `${import.meta.env.BASE_URL}resume/Wasif_Sarwar_Siddique_Resume.pdf`,
       icon: FileText,
       label: "Download Resume"
     },
