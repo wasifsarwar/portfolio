@@ -20,12 +20,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
-          package-manager-cache: false
-      - name: Resolve the replacement lockfile without running dependency scripts
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-fund --no-audit
-          sha256sum package-lock.json
-          gzip -n -c package-lock.json | base64 -w 900 | sed 's/^/LOCKPART /'
+          cache: npm
       - run: npm ci --ignore-scripts --no-audit
       - run: npm audit --audit-level=high
       - run: npm test
@@ -39,5 +34,6 @@ jobs:
           test -s build/logo.svg
           test -s build/favicon.ico
           test -s build/og-image.png
+          grep -q 'fonts.googleapis.com/css2' build/index.html
           grep -q 'src="/assets/' build/index.html
           if grep -q '%PUBLIC_URL%' build/index.html; then exit 1; fi
