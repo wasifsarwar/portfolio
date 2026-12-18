@@ -1,191 +1,63 @@
-/* Hero Section */
 .hero {
-  min-height: auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  text-align: left;
-  padding: 8rem 2rem 4rem;
-  background: transparent;
+  display: grid;
+  grid-template-columns: 54% 44%;
+  column-gap: 2%;
+  align-items: center;
+  padding-block: clamp(3.5rem, 6vw, 5.75rem);
+}
+h1 { font-size: clamp(2.5rem, 5.65vw, 4.85rem); letter-spacing: -.04em; font-weight: 650; }
+h1 span, .role { color: var(--accent); }
+.role { font-size: clamp(1.55rem, 2.8vw, 2.4rem); font-weight: 480; line-height: 1.25; letter-spacing: -.035em; margin-top: .55rem; }
+.summary { font-size: clamp(1rem, 1.32vw, 1.125rem); margin-block: 1.7rem 2rem; max-width: min(48ch, 94%); }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.8rem; font-size: .95rem; font-weight: 550; }
+.primary { background: var(--accent); color: var(--surface); gap: .9rem; padding: 0 1.25rem; min-height: 52px; border-radius: .45rem; }
+.primary:is(:hover,:active) { background: var(--hot); color: var(--surface); }
+.project-preview {
+  margin-top: 2rem;
+  font-size: .875rem;
+  color: var(--text);
+  font-weight: 480;
+}
+.project-preview span { display: flex; margin-inline: .15rem .5rem; }
+.project-preview img {
+  width: 3.15rem;
+  height: 2.2rem;
+  object-fit: cover;
+  border-radius: .32rem;
+  border: 2px solid var(--surface);
+}
+.project-preview img + img { margin-left: -1.25rem; }
+.project-preview img:first-child { transform: rotate(-10deg); }
+.project-preview img:nth-child(2) { transform: translateY(-.22rem); }
+.project-preview img:last-child { transform: rotate(8deg); }
+.project-preview svg { color: var(--accent); }
+.hero .system { display: block; width: 108%; margin-left: -4%; color: var(--accent); }
+@media (max-width: 47.999rem) {
+  .hero { grid-template-columns: 1fr; padding-block: 2.5rem 1.5rem; gap: .5rem; }
+  h1 { font-size: clamp(2rem, 10.8vw, 4.5rem); }
+  .summary { max-width: 50ch; margin-block: 1.25rem 1.6rem; }
+  .actions { gap: .6rem 1.25rem; font-size: .875rem; }
+  .primary { padding-inline: 1rem; min-height: 48px; gap: .55rem; }
+  .project-preview { margin-top: 1.4rem; font-size: .83rem; }
+  .project-preview img { width: 2.85rem; height: 2rem; }
+  .hero .system { width: min(100%, 17rem); margin-inline: auto; }
+}
+@media (max-width: 23rem) {
+  .actions { gap: .5rem .9rem; font-size: .8125rem; }
+  .primary { padding-inline: .8rem; }
 }
 
-.hero-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  width: 100%;
-  position: relative;
-  z-index: 10;
-}
-
-.hero-content h1 {
-  font-size: clamp(2.5rem, 5.5vw, 4.5rem);
-  font-weight: 700;
-  margin-bottom: 1rem;
-  line-height: 1.1;
-  position: relative;
-  font-family: 'JetBrains Mono', monospace;
-  letter-spacing: -2px;
-}
-
-.hero-content h1::before {
-  content: '01.';
-  position: absolute;
-  left: -4rem;
-  top: 0;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 1rem;
-  color: #ff6b00;
-  font-weight: 400;
-}
-
-.highlight {
-  background: linear-gradient(135deg, #ff6b00 0%, #ff8f00 50%, #667eea 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  position: relative;
-}
-
-.highlight::after {
-  content: '';
-  position: absolute;
-  bottom: -5px;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(135deg, #ff6b00 0%, transparent 100%);
-  opacity: 0.6;
-}
-
-/* Typewriter Effect */
-.typewriter {
-  font-family: 'JetBrains Mono', 'Courier New', monospace !important;
-  font-weight: 700;
-  letter-spacing: -2px;
-  margin-left: 0.3em; /* Add spacing between "I'm" and name */
-}
-
-.cursor {
-  display: inline-block;
-  width: 3px;
-  margin-left: 2px;
-  animation: blink 1s infinite;
-  background: linear-gradient(135deg, #ff6b00 0%, #ff8f00 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-@keyframes blink {
-  0%, 49% {
-    opacity: 1;
-  }
-  50%, 100% {
-    opacity: 0;
-  }
-}
-
-.hero-subtitle {
-  font-size: clamp(1.3rem, 3vw, 1.8rem);
-  color: #ff6b00;
-  margin-bottom: 1rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  font-family: 'JetBrains Mono', monospace;
-}
-
-.hero-description {
-  font-size: 1.1rem;
-  color: #b0b0b0;
-  margin-bottom: 1.5rem;
-  max-width: 600px;
-  line-height: 1.8;
-}
-
-.hero-buttons {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-}
-
-.cta-primary, .cta-secondary {
-  padding: 1rem 2.5rem;
-  border: none;
-  border-radius: 0;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  text-decoration: none;
-  display: inline-block;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  position: relative;
-  overflow: hidden;
-  font-family: 'JetBrains Mono', monospace;
-}
-
-.cta-primary {
-  background: #ff6b00;
-  color: #0b0b0f;
-  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 100%, 20px 100%);
-}
-
-.cta-primary::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transition: left 0.6s;
-}
-
-.cta-primary:hover::before {
-  left: 100%;
-}
-
-.cta-primary:hover {
-  transform: translateX(5px);
-  box-shadow: -5px 5px 20px rgba(255, 107, 0, 0.3);
-}
-
-.cta-secondary {
-  background: transparent;
-  color: #ff6b00;
-  border: 2px solid #ff6b00;
-  position: relative;
-}
-
-.cta-secondary::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 100%;
-  background: #ff6b00;
-  transition: width 0.4s ease;
-  z-index: -1;
-}
-
-.cta-secondary:hover::before {
-  width: 100%;
-}
-
-.cta-secondary:hover {
-  color: #0b0b0f;
-  transform: translateX(-5px);
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .hero-buttons {
-    flex-direction: column;
-    align-items: center;
-  }
+/* The two boards separate once, exposing the copper layer between them. */
+@media (prefers-reduced-motion: no-preference) {
+  .system-cover { animation: open-stack 740ms var(--ease-out); --offset: 56px; }
+  .system-base { animation: open-stack 740ms var(--ease-out); --offset: -62px; }
+  .system-guides { animation: show-guides 400ms 120ms both; }
+  .system .pulse { animation: trace 540ms 310ms ease-out; }
+  .project-preview img { transition: transform .25s var(--ease-out); }
+  .project-preview:is(:hover, :focus-visible) img:first-child { transform: translateX(-.3rem) rotate(-14deg); }
+  .project-preview:is(:hover, :focus-visible) img:nth-child(2) { transform: translateY(-.55rem); }
+  .project-preview:is(:hover, :focus-visible) img:last-child { transform: translateX(.3rem) rotate(13deg); }
+  @keyframes open-stack { from { translate: 0 var(--offset); } to { translate: 0 0; } }
+  @keyframes show-guides { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -101; } }
 }

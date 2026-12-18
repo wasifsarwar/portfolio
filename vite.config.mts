@@ -3,8 +3,8 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
-  server: { port: 3000 },
-  build: { outDir: 'build' },
+  server: { port: 4174, strictPort: true, host: "127.0.0.1" },
+  build: { outDir: 'build', copyPublicDir: false },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/setupTests.ts'],

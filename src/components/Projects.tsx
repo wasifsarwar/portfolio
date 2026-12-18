@@ -1,125 +1,169 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { GithubIcon, ExternalLink } from 'lucide-react';
-import { Project } from '../types';
+import { useEffect, useRef } from 'react';
+import { ArrowDown, ArrowUpRight, Github, ChevronDown } from 'lucide-react';
+import { github } from '../profile';
+import LimiterDemo from './LimiterDemo';
 import './Projects.css';
 
-const Projects: React.FC = () => {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        delayChildren: 0.3,
-        staggerChildren: 0.2
+const pages = 'https://wasifsarwar.github.io/';
+
+const builds = [
+  {
+    id: 'dhaka-dash', title: 'Dhaka Dash', repo: 'dhaka-dash',
+    image: 'dhaka-dash', alt: 'A green auto-rickshaw weaving through Dhaka traffic',
+    summary: 'Steer an auto-rickshaw through Dhaka and collect cups of cha. The game checks when traffic will reach you so there’s time to switch lanes, even during a boost.',
+    action: 'Play Dhaka Dash',
+  },
+  {
+    id: 'sprout', title: 'Sprout Idle Garden', repo: 'Idle-Garden',
+    image: 'garden', alt: 'A gardener, a tiny house and a single daisy on an isometric island',
+    summary: 'Move a flowerpot and you can change a gardener’s route. In this Godot game, gardeners follow sidewalks and bridges to the closest bloom they can reach.',
+    action: 'Play Sprout',
+  },
+  {
+    id: 'bengalis', title: 'Bengalis of Philadelphia', repo: 'bengalisofphiladelphia',
+    image: 'philadelphia', alt: 'Community photos laid out like prints in a family album',
+    summary: 'A calendar and photo archive for Philadelphia’s Bengali community. I paired snapshots from local gatherings with stitch patterns inspired by nakshi kantha, a Bengali quilting tradition.',
+    action: 'Visit site', actionLabel: 'Visit site for Bengalis of Philadelphia',
+  },
+];
+
+const java = github + '/RateLimiter/blob/main/src/main/java/com/';
+
+function CodeLink({ repo, title }: { repo: string; title: string }) {
+  return (
+    <a href={github + '/' + repo} aria-label={'View code for ' + title}>
+      <Github size={16} /> View code
+    </a>
+  );
+}
+
+function CheckInVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = ref.current!;
+    const showPoster = () => { video.poster = '/projects/mindpulse.webp'; };
+    if (!window.IntersectionObserver) return showPoster();
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        showPoster();
+        observer.disconnect();
       }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1
-    }
-  };
-
-  const projects: Project[] = [
-    {
-      id: 1,
-      title: "MindPulse",
-      description: "AI mental health support system using Claude 3.5 Sonnet with RAG trained on 3,512+ counseling conversations. Features risk-based assessment, automatic provider SMS alerts, and emotional health discrepancy detection.",
-      technologies: ["Python", "FastAPI", "Claude AI", "RAG", "TypeScript", "React", "Twilio"],
-      githubUrl: "https://github.com/wasifsarwar/MindPulse",
-      liveUrl: "#"
-    },
-    {
-      id: 2,
-      title: "Gocart",
-      description: "A modern, scalable microservices-based e-commerce API built with Go, featuring comprehensive testing, CI/CD, and beautiful API documentation.",
-      technologies: ["Go", "PostgreSQL", "Docker", "Typescript", "React", "Supabase", "GCP"],
-      githubUrl: "https://github.com/wasifsarwar/gocart",
-      liveUrl: "https://gocartshopping.netlify.app/"
-    },
-    {
-      id: 3,
-      title: "Rate Limiter",
-      description: "High-performance rate limiter using sliding window log algorithm. Features fine-grained locking for concurrent scalability and Caffeine cache with automatic cleanup to prevent memory leaks in production environments.",
-      technologies: ["Java", "Caffeine Cache", "Concurrency", "Algorithm Design"],
-      githubUrl: "https://github.com/wasifsarwar/RateLimiter",
-      liveUrl: "#"
-    }
-  ];
+    }, { rootMargin: '400px' });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <section id="projects" className="projects">
-      <motion.div
-        className="container"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        variants={containerVariants}
-      >
-        <motion.h2 variants={itemVariants}>Projects</motion.h2>
-        <motion.div className="projects-grid" variants={containerVariants}>
-          {projects.map((project) => (
-            <motion.div
-              key={project.id}
-              className="project-card"
-              variants={itemVariants}
-              whileHover={{ y: -10, scale: 1.02 }}
-              transition={{ duration: 0.3 }}
-            >
-              <div className="project-image">
-                {project.githubUrl && project.githubUrl !== '#' ? (
-                  <img
-                    src={`https://opengraph.githubassets.com/1${new URL(project.githubUrl).pathname}`}
-                    alt={`${project.title} repository preview`}
-                    className="github-preview"
-                  />
-                ) : (
-                  <div className="project-placeholder">{project.title}</div>
-                )}
-              </div>
-              <div className="project-content">
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-                <div className="project-tech">
-                  {project.technologies.map((tech, index) => (
-                    <span key={index}>{tech}</span>
-                  ))}
-                </div>
-                <div className="project-links">
-                  {project.githubUrl && project.githubUrl !== '#' && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="project-link"
-                    >
-                      <GithubIcon size={16} />
-                      Code
-                    </a>
-                  )}
-                  {project.liveUrl && project.liveUrl !== '#' && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="project-link"
-                    >
-                      <ExternalLink size={16} />
-                      Live Demo
-                    </a>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-      </motion.div>
+    <video ref={ref} controls playsInline preload="none" width="1008" height="868"
+      aria-label="MindPulse sample check-in" src="/projects/mindpulse.mp4">
+      <track default kind="captions" srcLang="en" label="English" src="/projects/mindpulse.vtt" />
+    </video>
+  );
+}
+
+export default function Projects() {
+  return (
+    <section id="projects" tabIndex={-1} className="wrap section" aria-labelledby="work">
+      <div className="projects-heading">
+        <h2 id="work">Projects</h2>
+        <a href="#backend">More backend work <ArrowDown size={16} /></a>
+      </div>
+
+      <article id="rate-limiter" className="feature" tabIndex={-1} aria-labelledby="limiter-title">
+        <div className="feature-intro">
+          <h3 id="limiter-title">Rate Limiter</h3>
+          <p className="question">Why does the fourth request fail at 5 seconds but succeed at 11?</p>
+        </div>
+        <LimiterDemo />
+        <div className="implementation">
+          <p>I built a sliding window rate limiter in Java. It counts only accepted requests
+            in the last 10 seconds of this example. Advance the clock and the oldest one drops out,
+            freeing a slot for the retry.</p>
+          <p>My first version stored each user’s timestamps in a HashMap that kept growing.
+            The concurrent version locks each user’s queue separately so other users can keep
+            sending requests. Caffeine clears queues after 10 minutes of inactivity.</p>
+          <div className="project-actions">
+            <CodeLink repo="RateLimiter" title="Rate Limiter" />
+            <a href={java + 'ratelimitersingleinstance/RateLimiterSingleInstance.java'}>Original Java <ArrowUpRight size={16} /></a>
+            <a href={java + 'ratelimiter/RateLimiter.java'}>Concurrent Java <ArrowUpRight size={16} /></a>
+          </div>
+        </div>
+      </article>
+
+      <div className="gallery">
+        {builds.map(({ id, title, repo, image, alt, summary, action, actionLabel }) => (
+          <article key={id} id={id} tabIndex={-1} aria-labelledby={id + '-title'}>
+            <img src={'/projects/' + image + '.webp'} alt={alt} loading="lazy" />
+            <h3 id={id + '-title'}>{title}</h3>
+            <p>{summary}</p>
+            <div className="project-actions">
+              <a className="launch" href={pages + repo + '/'} aria-label={actionLabel}>
+                {action} <ArrowUpRight size={16} />
+              </a>
+              <CodeLink repo={repo} title={title} />
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="projects-heading backend-heading" id="backend" tabIndex={-1}>
+        <h3>More backend work</h3>
+        <a href={github + '?tab=repositories'}>All repositories <ArrowUpRight size={16} /></a>
+      </div>
+      <article id="gocart" className="case-study" tabIndex={-1} aria-labelledby="gocart-title">
+        <img src="/projects/gocart.webp" alt="GoCart lists AirPods Pro for $249.99 among 50 catalog results."
+          loading="lazy" width="1180" height="640" />
+        <div>
+          <h4 id="gocart-title">GoCart</h4>
+          <p>How does a product get from PostgreSQL to a shopper’s screen?
+            My Go API returns the catalog in one request. The React storefront sorts
+            the results and lets you filter by price.</p>
+          <div className="project-actions">
+            <a href="https://gocartshopping.netlify.app/products" aria-label="Browse catalog on GoCart">Browse catalog <ArrowUpRight size={16} /></a>
+            <a href={pages + 'gocart/'} aria-label="API docs for GoCart">API docs <ArrowUpRight size={16} /></a>
+            <CodeLink repo="gocart" title="GoCart" />
+          </div>
+          <details>
+            <summary>Inspect the API response <ChevronDown size={17} /></summary>
+            <p>Captured from the catalog. Selected fields from one of 50 products.</p>
+            <pre><code>{`GET /products
+200 OK
+
+[
+  {
+    "name": "AirPods Pro (2nd gen)",
+    "category": "Audio",
+    "price": 249.99
+  }
+]`}</code></pre>
+          </details>
+        </div>
+      </article>
+      <article id="mindpulse" className="case-study" tabIndex={-1} aria-labelledby="mindpulse-title">
+        <CheckInVideo />
+        <div>
+          <h4 id="mindpulse-title">MindPulse</h4>
+          <p>How can a check-in reflect what someone actually wrote? I built a prototype that
+            retrieves similar examples from counseling conversations and gives them to Claude
+            as context for its response.</p>
+          <div className="project-actions">
+            <a href={github + '/MindPulse#product-demo'} aria-label="All three scenarios for MindPulse">All three scenarios <ArrowUpRight size={16} /></a>
+            <CodeLink repo="MindPulse" title="MindPulse" />
+          </div>
+          <details>
+            <summary>Read the demo transcript <ChevronDown size={17} /></summary>
+            <p>In this 18-second recording, the sample entry shows medication taken, mood and activity
+              at 10 out of 10 and sleep at 9 out of 10. The user writes “I’ve been feeling great.”
+              The prototype displays a low-risk result and suggests keeping up the routine.</p>
+          </details>
+        </div>
+      </article>
+      <article className="backend-project" id="hackerprank" tabIndex={-1} aria-labelledby="hackerprank-title">
+        <h4 id="hackerprank-title">HackerPrank</h4>
+        <p>I built a coding practice app with Spring Boot and PostgreSQL. When a submission fails,
+          the tutor can compare the sample output with yours without revealing hidden test cases.</p>
+        <div className="project-actions"><CodeLink repo="hackerprank" title="HackerPrank" /></div>
+      </article>
     </section>
   );
-};
-
-export default Projects;
+}
