@@ -55,7 +55,7 @@ const guides = [
   ),
 ];
 
-function draw(ctx: CanvasRenderingContext2D, lon: number, selected: number, progress: number) {
+export function drawGlobe(ctx: CanvasRenderingContext2D, lon: number, selected: number, progress: number) {
   const s = Math.sin(lon * rad),
     c = Math.cos(lon * rad),
     a = Math.sin(tilt),
@@ -208,7 +208,7 @@ export default function Globe() {
       if (disposed || !ctx) return;
       const t = media.matches ? 1 : Math.min(1, Math.max(0, (now - begin) / 1150));
       angle.current = from + distance * (1 - (1 - t) ** 4);
-      draw(ctx, angle.current, selected, t);
+      drawGlobe(ctx, angle.current, selected, t);
       if (t < 1) frame = requestAnimationFrame(render);
     }
     function resize() {

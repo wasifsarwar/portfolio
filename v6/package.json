@@ -14,6 +14,7 @@
     "start": "vite",
     "build": "tsc --noEmit && vite build && node scripts/prerender.mjs && node scripts/build-v5.mjs",
     "test": "vitest run",
+    "social": "node scripts/social.mjs",
     "audit:ui": "node scripts/audit.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 60223 --strictPort",
     "check": "npm test && npm run build && npm run audit:ui"

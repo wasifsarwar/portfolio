@@ -1,3 +1,4 @@
+import { hash } from 'node:crypto';
 import { mkdir, cp, readFile, writeFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { createElement } from 'react';
@@ -10,6 +11,11 @@ await cp('public', 'build', {
   recursive: true,
   filter: (source) => !legacyImages.has(basename(source)),
 });
+
+// Give unfurlers a new URL whenever the artwork changes. Keep /og-image.png for older links.
+const image = await readFile('build/og-image.png');
+const imageName = 'og-image-' + hash('sha256', image).slice(0, 12) + '.png';
+await writeFile('build/' + imageName, image);
 
 // Ship the notices for the client runtime, icons and self-hosted fonts.
 const packages = [
@@ -38,9 +44,14 @@ const vite = await createServer({
 });
 try {
   const { default: App } = await vite.ssrLoadModule('/src/App.tsx');
-  const html = await readFile('build/index.html', 'utf8');
+  const html = (await readFile('build/index.html', 'utf8')).replaceAll('/og-image.png', '/' + imageName);
   const root = '<div id="root"></div>';
   if (!html.includes(root)) throw new Error('Missing empty portfolio root in Vite output');
+  const descriptions = {
+    work: 'Wasif Siddique’s backend engineering work in payments, digital evidence, television scheduling and retail data pipelines.',
+    playground: 'Try Wasif Siddique’s sliding-window rate limiter and explore his personal projects, including Dhaka Dash and Bengalis of Philadelphia.',
+    about: 'Wasif Siddique on studying aeronautics, streaming video from drones, and building personal projects inspired by Dhaka and Philadelphia.',
+  };
   for (const page of ['home', 'work', 'playground', 'about']) {
     const path = page === 'home' ? '/' : '/' + page + '/';
     const name = page[0].toUpperCase() + page.slice(1);
@@ -54,9 +65,8 @@ try {
               'content="' + name + ' · Wasif Siddique — Backend Engineer |',
             )
             .replaceAll('https://wasifsiddique.com/"', 'https://wasifsiddique.com' + path + '"');
-    if (page === 'about') {
-      const description =
-        'Wasif Siddique on studying aeronautics, streaming video from drones, and building personal projects inspired by Dhaka and Philadelphia.';
+    const description = descriptions[page];
+    if (description) {
       template = template.replace(
         /(<meta\s+(?:name="description"|property="og:description"|name="twitter:description")\s+content=")[^"]+/g,
         '$1' + description,

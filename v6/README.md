@@ -19,9 +19,13 @@ The production preview serves Phase 6 at `/` and `/v6/`. Both entry points share
 - The rate limiter uses actual clicks and a monotonic clock in this browser. It implements the sliding-window rule locally. No traffic is sent to a Java service.
 - No employer service is called. JPMorgan Chase is limited to employer, title and payments. The existing public résumé is unchanged. It predates the current role. Do not substitute a private application PDF.
 
+## Link previews
+
+Run `npm run social` with Playwright Chromium installed to regenerate `public/og-image.png` from the homepage type and globe. Commit the PNG with any design changes. The production build gives the image a content-based filename for Open Graph and Twitter cards. The previous image path still works. The archived Phase 5 preview stays under `/v5/`.
+
 ## Materials
 
-The portrait, project art, MindPulse video and captions, social image and icons are the owner's Phase 5 materials. The palette and typography continue that design. No generated mockup ships. The star field is decorative. The orbit is a graphic line around the globe, without any travel data.
+The portrait, project art, MindPulse video and captions, and icons are the owner's Phase 5 materials. The palette and typography continue that design. No generated mockup ships. The star field is decorative. The orbit is a graphic line around the globe, without any travel data.
 
 The canvas uses [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) public-domain coastlines. To regenerate `src/land.json`, download [the 110m land GeoJSON](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson) and run `node scripts/land.mjs /path/to/ne_110m_land.geojson`. The source used here has SHA-256 `9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9`. The site loads no remote map tiles.
 
