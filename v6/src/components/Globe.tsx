@@ -8,14 +8,14 @@ const places = [
     name: 'Seattle',
     lat: 47.606,
     lon: -122.332,
-    story: 'I studied aeronautics at UW.',
+    story: 'I studied aeronautics here.',
     href: '/about/',
   },
   {
     name: 'Philadelphia',
     lat: 39.953,
     lon: -75.165,
-    story: 'I built a Bengali community archive.',
+    story: 'My community photo archive.',
     href: '/playground/#bengalis',
   },
   {

@@ -1,7 +1,8 @@
-import { PathPrefix, PageLink } from './PageLink';
+import SiteHeader from './components/SiteHeader';
+import { PageLink, PathPrefix } from './PageLink';
 import { useEffect } from 'react';
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react';
-import { email, github, linkedin, resume } from './profile';
+import { ArrowDown, ArrowRight, ArrowUp } from 'lucide-react';
+import ContactLinks from './components/ContactLinks';
 import About from './components/About';
 import Globe from './components/Globe';
 import Cache from './components/Cache';
@@ -20,17 +21,17 @@ function Home() {
             </h1>
             <p className="role">Backend Engineer</p>
             <p className="bio">
-              I build distributed systems in <strong>Go and Java</strong>. I work on payments at{' '}
-              <strong>JPMorgan Chase</strong>. At Axon, I built an API that processed over{' '}
-              <strong>600,000 evidence items a month</strong>.
+              I build distributed systems in <strong>Go and Java</strong>. At Axon, my API processed
+              over <strong>600,000 evidence items a month</strong>. Today I work on payments at{' '}
+              <strong>JPMorgan Chase</strong>.
             </p>
             <div className="actions">
-              <PageLink className="primary" href="/work/">
-                View my work <ArrowRight size={18} />
-              </PageLink>
-              <a href="#cache">
-                Try the cache <ArrowDown size={17} />
+              <a className="primary" href="#experience">
+                Explore my career <ArrowDown size={18} />
               </a>
+              <PageLink href="/playground/">
+                Side projects <ArrowRight size={17} />
+              </PageLink>
             </div>
           </div>
           <Globe />
@@ -73,30 +74,7 @@ export default function App({ page = 'home', prefix = '' }: { page?: string; pre
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header id="home">
-        <div className="wrap bar">
-          <PageLink href="/" className="brand" aria-label="WS. Wasif Siddique home">
-            WS<span>.</span>
-          </PageLink>
-          <nav aria-label="Primary">
-            <PageLink href="/work/" aria-current={page === 'work' ? 'page' : undefined}>
-              Work
-            </PageLink>
-            <PageLink href="/playground/" aria-current={page === 'playground' ? 'page' : undefined}>
-              Playground
-            </PageLink>
-            <PageLink href="/about/" aria-current={page === 'about' ? 'page' : undefined}>
-              About
-            </PageLink>
-            <a className="wide" href="#contact">
-              Contact
-            </a>
-            <a className="cv" href={resume} target="_blank" rel="noreferrer">
-              Résumé <ArrowUpRight size={16} />
-            </a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader page={page} />
       <main id="main" tabIndex={-1}>
         {page === 'work' ? (
           <Work />
@@ -108,19 +86,8 @@ export default function App({ page = 'home', prefix = '' }: { page?: string; pre
           <Home />
         )}
       </main>
-      <footer id="contact" className="wrap">
-        <a href={'mailto:' + email}>
-          <Mail size={17} />
-          {email}
-        </a>
-        <a href={github}>
-          <Github size={17} />
-          GitHub
-        </a>
-        <a href={linkedin}>
-          <Linkedin size={17} />
-          LinkedIn
-        </a>
+      <footer id="contact" tabIndex={-1} className="wrap">
+        <ContactLinks />
         <a href="#home">
           Back to top <ArrowUp size={17} />
         </a>

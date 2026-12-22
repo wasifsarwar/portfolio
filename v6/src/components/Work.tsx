@@ -1,74 +1,99 @@
+import { useEffect, useState, type CSSProperties } from 'react';
+import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react';
 import { PageLink } from '../PageLink';
-import { useState } from 'react';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { resume } from '../profile';
-
-const jobs = [
-  {
-    name: 'JPMorgan Chase',
-    dates: 'Current',
-    role: 'Software Engineer',
-    title: 'Payments',
-    body: 'I work on payments at JPMorgan Chase.',
-  },
-  {
-    name: 'Axon',
-    dates: 'Apr 2022 – Apr 2025',
-    title: 'Digital evidence and live video',
-    body: 'I built a Go API that processed over 600,000 evidence items a month. I also led development of a public portal that handled over 5,000 uploads a month.',
-    more: 'On Axon Air, I prototyped live drone video over WebSockets and built Grafana dashboards to track API latency.',
-  },
-  {
-    name: 'DIRECTV',
-    dates: 'Jun – Nov 2021',
-    title: 'When two shows overlap',
-    body: 'My team caught about 50 TV schedule conflicts a week. I led the effort to automate fixes, cutting manual correction time by 85%.',
-    more: 'I built a Java service that processed over 30 GB of listings a day across more than 1,000 channels.',
-  },
-  {
-    name: 'Nike',
-    dates: 'Mar 2020 – Apr 2021',
-    title: 'Connecting stores to Nike.com',
-    body: 'I built data pipelines connecting over 1,000 stores to Nike.com. I also wrote a Java service that alerted the team to migration errors in Slack.',
-  },
-  {
-    name: 'Nordstrom',
-    dates: 'Summers 2018 & 2019',
-    role: 'Software Engineering Intern',
-    title: 'Monitoring load balancers',
-    body: 'I built a Go application that monitored load balancers and helped my team reduce server resource use by 30%.',
-    more: 'I used AWS Lambda to automate profile creation for new hires.',
-  },
-];
+import JobDialog from './JobDialog';
+import { jobs, type Job } from './jobs';
+import './Timeline.css';
 
 export function WorkPreview() {
-  const [selected, set] = useState(1);
-  const job = jobs[selected];
+  const [interactive, setInteractive] = useState(false);
+  const last = jobs.length - 1;
+  const [index, select] = useState(last);
+  const [open, setOpen] = useState(false);
+  const selected = jobs[index];
+
+  // The prerendered links go directly to each job in the full work history.
+  useEffect(() => setInteractive(true), []);
+
+  function role(job: Job, i: number) {
+    const label = (
+      <>
+        <span className="jobYear">{job.year}</span>{' '}
+        <strong>{job.name}</strong>{' '}
+        <span className="jobRole">{job.role}</span>
+        {interactive ? <Plus size={20} aria-hidden /> : <ArrowRight size={20} aria-hidden />}
+      </>
+    );
+    return (
+      <li key={job.id}>
+        {interactive ? (
+          <button
+            className="jobRow"
+            type="button"
+            aria-haspopup="dialog"
+            aria-current={i === index || undefined}
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              select(i);
+              setOpen(true);
+            }}
+          >
+            {label}
+          </button>
+        ) : (
+          <PageLink className="jobRow" href={'/work/#' + job.id}>
+            {label}
+          </PageLink>
+        )}
+      </li>
+    );
+  }
+
   return (
-    <section id="experience" className="wrap preview" aria-labelledby="selected">
-      <div className="sectionTop">
-        <h2 id="selected">Selected work</h2>
-        <PageLink href="/work/">
+    <section id="experience" className="timeline" aria-labelledby="career-title" tabIndex={-1}>
+      <div className="wrap timelineLayout">
+        <div className="timelineIntro">
+          <h2 id="career-title">My career</h2>
+          <span className="timelineHint">Drag the dot or open a role.</span>
+          <div className="milestones">
+            <div className="rail" aria-hidden style={{ '--progress': index / last } as CSSProperties}>
+              {jobs.map((job, i) => (
+                <span
+                  className={'stop' + (i === index ? ' active' : i < index ? ' past' : '')}
+                  key={job.id}
+                >
+                  <span>{job.year}</span>
+                </span>
+              ))}
+            </div>
+            <input
+              aria-label="Career milestones"
+              aria-valuetext={selected.year + ', ' + selected.name + ', ' + selected.role}
+              aria-describedby="milestone-story"
+              aria-keyshortcuts="Enter"
+              type="range"
+              min="0"
+              max={last}
+              value={index}
+              onChange={(event) => select(event.currentTarget.valueAsNumber)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  setOpen(true);
+                }
+              }}
+            />
+          </div>
+          <p id="milestone-story" key={selected.id}>
+            {selected.summary} <strong>{selected.name}</strong>.
+          </p>
+        </div>
+        <ol className="employers">{jobs.map(role)}</ol>
+        <PageLink className="historyLink" href="/work/">
           Full experience &amp; skills <ArrowRight size={17} />
         </PageLink>
-      </div>
-      <div className="employers" role="group" aria-label="Choose employer">
-        {jobs.map((item, i) => (
-          <button key={item.name} aria-pressed={selected === i} onClick={() => set(i)}>
-            {item.name}
-          </button>
-        ))}
-      </div>
-      <div aria-live="polite" aria-atomic="true">
-        <article className="selection" key={job.name}>
-          <div>
-            <h3>{job.title}</h3>
-            <p>
-              {job.role || 'Software Engineer'} · <time>{job.dates}</time>
-            </p>
-          </div>
-          <p>{job.body}</p>
-        </article>
+        {open && <JobDialog job={selected} onClose={() => setOpen(false)} />}
       </div>
     </section>
   );
@@ -94,22 +119,24 @@ export function Work() {
             <dt>Infrastructure</dt>
             <dd>AWS, Azure, Kubernetes, Docker, Grafana</dd>
           </dl>
-          <PageLink href="/#cache">
-            Try my caching demo <ArrowRight size={16} />
-          </PageLink>
         </aside>
         <ol>
-          {jobs.map((job) => (
-            <li key={job.name}>
+          {[...jobs].reverse().map((job) => (
+            <li key={job.id} id={job.id} tabIndex={-1}>
               <div>
                 <h2>{job.name}</h2>
                 <time>{job.dates}</time>
               </div>
               <p className="jobTitle">
-                {job.role || 'Software Engineer'}
-                {job === jobs[0] ? ' · Payments' : ''}
+                {job.role}
+                {job.id === 'jpmorgan' ? ' · Payments' : ''}
               </p>
-              {job !== jobs[0] && <p>{job.body}</p>}
+              <p>{job.body}</p>
+              {job.id === 'jpmorgan' && (
+                <PageLink href="/#cache">
+                  See caching in action <ArrowRight size={16} />
+                </PageLink>
+              )}
               {job.more && <p>{job.more}</p>}
             </li>
           ))}

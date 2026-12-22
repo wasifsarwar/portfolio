@@ -1,0 +1,273 @@
+/* Dates mark changes of role, so each stop gets the same space. */
+.timeline {
+  --career-surface: #16181b;
+  background: var(--career-surface);
+  border-block: 1px solid #36383d;
+}
+.timelineLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 37%) minmax(0, 55%);
+  align-items: center;
+  justify-content: space-between;
+  row-gap: 0.5rem;
+  padding-block: var(--section-space);
+}
+.timelineIntro {
+  align-self: end;
+  min-width: 0;
+}
+.timelineHint {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: var(--small);
+  line-height: 1.5;
+  color: var(--text);
+}
+.employers {
+  grid-row: 1 / 3;
+  grid-column: 2;
+}
+.historyLink {
+  align-self: start;
+  justify-self: start;
+  font-size: 0.93rem;
+  color: var(--accent);
+}
+.historyLink:hover {
+  color: var(--hot);
+}
+.timelineIntro p {
+  text-wrap: pretty;
+  line-height: 1.6;
+  min-block-size: 4.8em;
+  max-width: 39ch;
+}
+.timelineIntro strong {
+  font-weight: 550;
+}
+.milestones {
+  --radius: 1.75rem;
+  position: relative;
+  margin-block: 1.5rem 1.25rem;
+  height: 4.25rem;
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+}
+.milestones input {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  background: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.milestones input:active {
+  cursor: grabbing;
+}
+.milestones input::-webkit-slider-thumb {
+  appearance: none;
+  width: calc(2 * var(--radius));
+  height: 100%;
+  background: transparent;
+}
+.milestones input::-moz-range-thumb {
+  width: calc(2 * var(--radius));
+  height: 100%;
+  background: transparent;
+  border: none;
+}
+.milestones input::-moz-range-track {
+  background: transparent;
+}
+.rail {
+  position: absolute;
+  inset: 1.25rem var(--radius) auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2px;
+  background-color: #74767c;
+  pointer-events: none;
+}
+.rail::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--accent);
+  transform-origin: left;
+  scale: var(--progress) 1;
+}
+.stop {
+  width: 0;
+  display: grid;
+  justify-content: center;
+  position: relative;
+  color: var(--text);
+}
+.stop::before {
+  content: '';
+  width: 0.625rem;
+  aspect-ratio: 1;
+  background-color: #92949b;
+  border-radius: 50%;
+  border: 3px solid var(--career-surface);
+}
+.stop.past::before {
+  background: var(--accent);
+}
+.stop.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+.stop.active::before {
+  background: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  scale: 1.25;
+}
+.stop span {
+  position: absolute;
+  top: 1.875rem;
+  justify-self: center;
+}
+.employers li + li {
+  border-top: 1px solid var(--line);
+}
+.jobRow {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 4.5rem minmax(10rem, 1fr) minmax(0, 1.3fr) auto;
+  gap: 1rem;
+  align-items: center;
+  text-align: start;
+  min-height: 4.75rem;
+  padding-block: 1rem;
+  line-height: 1.4;
+}
+.jobRow strong {
+  letter-spacing: -0.02em;
+  font-size: clamp(1rem, 1.3vw, 1.18rem);
+  font-weight: 550;
+}
+.jobYear {
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.jobRole {
+  font-size: 0.925rem;
+  color: var(--text);
+}
+.jobRow svg {
+  color: var(--muted);
+}
+.jobRow:is(:hover, :focus-visible, [aria-current]) :is(strong, svg),
+.jobRow[aria-current] .jobYear {
+  color: var(--accent);
+}
+.jobRow[aria-current] .jobYear {
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .historyLink:hover svg {
+    translate: 3px 0;
+  }
+  .stop::before,
+  .rail::before {
+    transition: scale 0.22s var(--ease-out);
+  }
+  .jobRow svg {
+    transition: rotate 0.22s var(--ease-out);
+  }
+  .jobRow:hover svg {
+    rotate: 90deg;
+  }
+  .timelineIntro p {
+    animation: milestone 0.25s var(--ease-out);
+  }
+  @keyframes milestone {
+    from {
+      translate: 0 0.25rem;
+      opacity: 0.55;
+    }
+  }
+}
+@media (max-width: 70rem) {
+  .jobRow {
+    grid-template-columns: 4.5rem 1fr auto;
+    gap: 0.125rem 1rem;
+  }
+  .jobRow :is(.jobYear, svg) {
+    grid-row: 1 / 3;
+  }
+  .jobRow svg {
+    grid-column: 3;
+  }
+  .jobRole {
+    grid-column: 2;
+  }
+}
+@media (max-width: 56rem) {
+  .timelineLayout {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 36rem;
+    row-gap: 1rem;
+  }
+  .timelineIntro p {
+    min-block-size: 3.2em;
+    max-width: none;
+  }
+  .milestones {
+    margin-block: 1rem;
+  }
+  .employers {
+    grid-area: auto;
+    border-block: 1px solid var(--line);
+  }
+}
+@media (max-width: 38rem) {
+  .timelineIntro p {
+    min-block-size: 4.8em;
+  }
+  .jobRow {
+    grid-template-columns: 3.75rem minmax(0, 1fr) auto;
+    gap: 0.2rem 0.75rem;
+  }
+  .jobRole,
+  .historyLink {
+    font-size: var(--small);
+  }
+  .jobYear {
+    font-size: 0.8125rem;
+  }
+}
+@media (max-width: 23rem) {
+  .jobRow {
+    gap: 0.25rem 0.5rem;
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  }
+  .milestones {
+    font-size: 0.8rem;
+    --radius: 1.6rem;
+  }
+}
+@media (scripting: none) {
+  .milestones,
+  .timelineHint {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .rail,
+  .stop::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .stop.active::before {
+    background: Highlight;
+    outline-color: Highlight;
+  }
+}

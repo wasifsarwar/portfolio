@@ -1,0 +1,226 @@
+:root {
+  --header-height: 4.75rem;
+  scroll-padding-top: calc(var(--header-height) + env(safe-area-inset-top));
+}
+
+.siteHeader {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-top: env(safe-area-inset-top);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.siteBar,
+.siteBar nav,
+.siteBar #siteLinks {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  color: var(--text);
+}
+
+.siteBar {
+  min-height: calc(var(--header-height) - 1px);
+  justify-content: space-between;
+  font-size: 0.94rem;
+}
+
+.siteBar a {
+  min-width: 44px;
+}
+
+.siteBrand {
+  gap: 0;
+  font-size: 1.85rem;
+  font-weight: 690;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.siteBrand span,
+.siteBar [aria-current] {
+  color: var(--accent);
+}
+
+.siteBar [aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.5em;
+}
+
+.siteToggle,
+.contactToggle,
+#contactLinks {
+  display: none;
+}
+
+.siteBar #siteLinks {
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: var(--surface);
+}
+
+.siteResume {
+  border: 1px solid #77797f;
+  padding-inline: 1rem;
+  border-radius: 0.5rem;
+  color: var(--ink);
+}
+
+.siteResume:hover {
+  border-color: currentColor;
+}
+
+@supports selector(:popover-open) {
+  .siteBar .contactFallback {
+    display: none;
+  }
+  .contactToggle {
+    display: inline-flex;
+    gap: 0.25rem;
+  }
+  .contactToggle:has(+ :popover-open) {
+    color: var(--accent);
+  }
+  .contactToggle:has(+ :popover-open) svg {
+    rotate: 180deg;
+  }
+  #contactLinks:popover-open {
+    display: grid;
+    position: fixed;
+    inset: calc(var(--header-height) + env(safe-area-inset-top) + 0.5rem)
+      max(5vw, (100% - 73rem) / 2) auto auto;
+    margin: 0;
+    width: min(21rem, 90%);
+    max-height: calc(100dvh - var(--header-height) - env(safe-area-inset-top) - 1rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0.4rem 1rem;
+    background: var(--panel);
+    color: var(--ink);
+    border: 1px solid #47494f;
+    border-radius: 0.75rem;
+    font-size: 0.9375rem;
+  }
+  #contactLinks a {
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding-block: 0.5rem;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+  #contactLinks a + a {
+    border-top: 1px solid var(--line);
+  }
+  #contactLinks svg:first-child {
+    color: var(--accent);
+  }
+  #contactLinks .lucide-arrow-up-right {
+    margin-left: auto;
+    color: var(--muted);
+  }
+  #contactLinks a:focus-visible {
+    outline-offset: 0;
+  }
+}
+
+@media (max-width: 50rem) {
+  :root {
+    --header-height: 3.75rem;
+  }
+
+  .siteBar,
+  .siteBar nav,
+  .siteBar #siteLinks {
+    gap: clamp(1rem, 5vw, 1.5rem);
+    flex-wrap: wrap;
+  }
+
+  .siteBar {
+    font-size: var(--small);
+  }
+
+  .siteBrand {
+    font-size: 1.4rem;
+  }
+
+  .siteResume {
+    padding: 0;
+    gap: 0.2rem;
+    border: 0;
+  }
+
+  .siteResume svg {
+    width: 14px;
+    color: var(--accent);
+  }
+
+  @supports selector(:popover-open) {
+    .siteToggle {
+      display: inline-flex;
+      min-width: 44px;
+      justify-content: center;
+      gap: 0.25rem;
+    }
+
+    .siteBar:has(#siteLinks:popover-open) .siteToggle {
+      color: var(--accent);
+    }
+
+    .siteBar:has(#siteLinks:popover-open) .siteToggle svg {
+      rotate: 180deg;
+    }
+
+    .siteBar #siteLinks:not(:popover-open) {
+      display: none;
+    }
+
+    .siteBar #siteLinks:popover-open {
+      position: fixed;
+      inset: calc(var(--header-height) + env(safe-area-inset-top)) 0 auto;
+      width: 100%;
+      max-height: calc(100dvh - var(--header-height) - env(safe-area-inset-top));
+      overflow: auto;
+      overscroll-behavior: contain;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: 0.5rem max(1.125rem, 5vw) 1rem;
+      font-size: 1rem;
+      box-shadow: 0 1rem 2rem #0006;
+    }
+
+    .siteBar #siteLinks a {
+      min-height: 3.25rem;
+    }
+
+    .siteBar #siteLinks a + a {
+      border-top: 1px solid var(--line);
+    }
+  }
+}
+
+@media (max-width: 24rem) {
+  .siteBar,
+  .siteBar nav {
+    gap: 0.625rem;
+  }
+  .contactToggle svg {
+    display: none;
+  }
+  #contactLinks:popover-open {
+    font-size: var(--small);
+    padding-inline: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .siteHeader {
+    view-transition-name: nav;
+  }
+}

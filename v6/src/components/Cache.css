@@ -1,0 +1,344 @@
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 43%) minmax(0, 52%);
+  grid-template-areas:
+    'lesson diagram'
+    'samples diagram'
+    'buttons diagram'
+    'tradeoff tradeoff';
+  justify-content: space-between;
+  align-items: center;
+  padding-block: var(--section-space);
+}
+.lesson {
+  grid-area: lesson;
+}
+.lesson h2 {
+  max-width: 16ch;
+}
+.lesson p {
+  margin-top: 0.9rem;
+}
+.samples {
+  grid-area: samples;
+  margin-block: 1rem 0.85rem;
+}
+.samples a {
+  font-size: var(--small);
+  font-weight: 500;
+}
+.samples a svg {
+  color: var(--accent);
+}
+.lab .picker {
+  display: flex;
+  gap: clamp(0.45rem, 1vw, 0.8rem);
+  flex-wrap: wrap;
+}
+.picker button {
+  padding: 3px;
+  border-radius: 0.65rem;
+  border: 2px solid transparent;
+}
+.picker img {
+  width: clamp(4.1rem, 7vw, 5.25rem);
+  height: auto;
+  border-radius: 0.35rem;
+}
+.picker button:hover {
+  border-color: var(--muted);
+}
+.picker button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+.cacheDemo {
+  grid-area: diagram;
+}
+.cachePath {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  padding-block: 1rem 2rem;
+}
+.cachePath::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1rem 0;
+  background: url('/sky.svg') center / 736px 492px;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 76%);
+}
+.cachePath svg {
+  display: block;
+  width: 100%;
+}
+.cachePath .wire {
+  stroke: #777980;
+}
+.cachePath[data-path] .wire {
+  stroke: var(--accent);
+}
+.cachePath[data-path='hit'] .remote {
+  opacity: 0.35;
+}
+.pathLabels {
+  display: grid;
+  grid-template-columns: 28% 1fr 26%;
+  text-align: center;
+  font-size: clamp(0.915rem, 1.4vw, 1.125rem);
+  font-weight: 550;
+}
+.pathLabels small {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: var(--small);
+  font-weight: 400;
+  color: var(--muted);
+}
+.cachePath[data-path] small {
+  color: var(--hot);
+}
+.cachePath[data-path='hit'] .pathLabels div:last-child small {
+  color: var(--text);
+}
+.lab .reader {
+  grid-area: buttons;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem clamp(1rem, 2.1vw, 1.8rem);
+  align-items: center;
+}
+.reader button:first-child {
+  min-width: 11.8rem;
+  justify-content: space-between;
+}
+.reader button:last-child {
+  font-size: var(--small);
+  color: var(--text);
+}
+.reader button:last-child:hover {
+  color: var(--accent);
+}
+.reader button:last-child[aria-disabled='true'] {
+  color: var(--muted);
+  cursor: default;
+}
+.lab button:disabled,
+.reader .primary[aria-disabled='true'] {
+  cursor: wait;
+}
+.cacheResult {
+  text-align: center;
+  font-size: 0.95rem;
+  min-height: 4.8rem;
+  display: grid;
+  align-content: center;
+  gap: 0.6rem;
+}
+.cacheResult p {
+  line-height: 1.55;
+  margin: auto;
+  max-width: none;
+  text-wrap: balance;
+}
+.cacheResult .totals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-weight: 500;
+}
+.totals > * {
+  white-space: nowrap;
+}
+.totals > * + *::before {
+  content: '·';
+  color: var(--muted);
+  margin-inline: 0.55em;
+}
+.totals strong {
+  color: var(--hot);
+}
+.tradeoff {
+  grid-area: tradeoff;
+  margin-top: 1rem;
+}
+.tradeoff summary {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+  font-size: 0.95rem;
+  color: var(--text);
+  list-style: none;
+}
+.tradeoff summary:hover,
+.tradeoff summary svg {
+  color: var(--accent);
+}
+.tradeoff[open] summary svg {
+  transform: rotate(180deg);
+}
+.tradeoff summary::-webkit-details-marker {
+  display: none;
+}
+.tradeoff p {
+  margin-top: 0.65rem;
+  max-width: 68ch;
+}
+.cachePath .transfer {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cachePath .transfer {
+    display: block;
+    --distance: 443px;
+    --time: 1.15s;
+  }
+  .cachePath[data-path='hit'] .transfer {
+    --distance: 218px;
+    --time: 0.78s;
+  }
+  .outgoing {
+    animation: ask var(--time) ease-in-out both;
+  }
+  .incoming {
+    animation: reply var(--time) ease-in-out both;
+  }
+  .cachePath .stored {
+    animation: receive 0.18s var(--ease-out) 0.64s backwards;
+  }
+  .cachePath .received {
+    animation: receive 0.22s var(--ease-out) 0.86s backwards;
+  }
+  .cachePath[data-path='hit'] .received {
+    animation-delay: 0.58s;
+  }
+  @keyframes ask {
+    0%,
+    44%,
+    100% {
+      opacity: 0;
+    }
+    6%,
+    37% {
+      opacity: 1;
+    }
+    44%,
+    100% {
+      transform: translateX(calc(var(--distance) - 76px));
+    }
+  }
+  @keyframes reply {
+    0%,
+    39% {
+      opacity: 0;
+      transform: translate(var(--distance), -8px);
+    }
+    46% {
+      opacity: 1;
+      transform: translate(var(--distance), -8px);
+    }
+    86% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(0, 0);
+    }
+  }
+  @keyframes receive {
+    from {
+      opacity: 0;
+    }
+  }
+}
+@media (max-width: 56rem) {
+  .lab {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'lesson' 'samples' 'diagram' 'buttons' 'result' 'tradeoff';
+    max-width: 36rem;
+  }
+  .cacheDemo {
+    display: contents;
+  }
+  .samples {
+    margin-block: 0.75rem 0;
+  }
+  .cachePath {
+    grid-area: diagram;
+    padding-block: 0.55rem 1.5rem;
+  }
+  .reader {
+    justify-content: center;
+  }
+  .cacheResult {
+    grid-area: result;
+    margin-top: 0.9rem;
+    min-height: 5.5rem;
+    align-content: start;
+  }
+  .tradeoff {
+    margin-top: 0.5rem;
+  }
+}
+@media (max-width: 38rem) {
+  .lesson p {
+    line-height: 1.6;
+    margin-top: 0.65rem;
+  }
+  .lab .reader {
+    font-size: var(--small);
+    justify-content: space-between;
+  }
+  .reader button:first-child {
+    min-width: 10.5rem;
+  }
+  .pathLabels small {
+    font-size: 0.81rem;
+  }
+  .cacheResult {
+    text-align: left;
+    font-size: var(--small);
+  }
+  .cacheResult p {
+    margin-inline: 0;
+    text-wrap: pretty;
+  }
+  .cacheResult .totals {
+    justify-content: flex-start;
+  }
+  .totals > * + *::before {
+    margin-inline: 0.35em;
+  }
+}
+@media (max-width: 23rem) {
+  .reader button:first-child {
+    min-width: min(9.6rem, 100%);
+  }
+  .lab .reader {
+    gap: 0.5rem;
+  }
+  .cacheResult {
+    min-height: 6.85rem;
+  }
+  .cacheResult .totals {
+    font-size: 0.8rem;
+  }
+}
+@media (scripting: none) {
+  .lab .reader,
+  .samples,
+  .cachePath,
+  .cacheResult {
+    display: none;
+  }
+  .lab noscript {
+    grid-area: diagram;
+    margin-top: 1rem;
+    line-height: 1.7;
+  }
+}

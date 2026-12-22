@@ -11,6 +11,139 @@ await mkdir('review', { recursive: true });
 const failures = [];
 // Netlify can serve /about without the trailing slash used by the local preview.
 const atPath = (path) => (url) => url.pathname === path || url.pathname === path + '/';
+
+async function followNav(page, href) {
+  const link = page.locator('nav a[href="' + href + '"]');
+  if (!(await link.isVisible())) await page.getByRole('button', { name: 'Site menu' }).click();
+  await link.click();
+}
+
+async function checkContact(page) {
+  const button = page.getByRole('button', { name: 'Contact', exact: true });
+  const panel = page.getByRole('group', { name: 'Contact Wasif' });
+  const before = await page.evaluate(() => [location.href, scrollY]);
+  await button.click();
+  await panel.waitFor();
+  const links = await panel.locator('a').evaluateAll((items) => items.map((item) => item.href));
+  assert.deepEqual(links, [
+    'mailto:wasif.sarwar9@gmail.com',
+    'https://github.com/wasifsarwar',
+    'https://www.linkedin.com/in/wasifsiddique/',
+  ]);
+  assert.deepEqual(await page.evaluate(() => [location.href, scrollY]), before);
+  const bounds = await panel.boundingBox();
+  const { width, height } = page.viewportSize();
+  assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width && bounds.y + bounds.height <= height);
+  await page.keyboard.press('Escape');
+  await panel.waitFor({ state: 'hidden' });
+}
+
+async function checkAnchor(page, hash) {
+  await page.waitForURL((url) => url.hash === hash);
+  const header = await page.locator('header').boundingBox();
+  const heading = await page.locator(hash + ' h2').first().boundingBox();
+  assert.ok(Math.abs(header.y) < 1, 'Navigation scrolled away at ' + hash);
+  assert.ok(
+    heading.y >= header.height - 1 && heading.y < page.viewportSize().height,
+    'Heading obscured at ' + hash,
+  );
+}
+
+const jobs = [
+  ['Nordstrom', /monitored load balancers/],
+  ['Nike', /built data pipelines/],
+  ['DIRECTV', /TV schedule conflicts/],
+  ['Axon', /600,000 evidence items/],
+  ['JPMorgan Chase', /used caching to reduce repeated API calls/],
+];
+
+async function checkCareer(page) {
+  assert.deepEqual(
+    await page
+      .locator('#name, #experience, #cache, #contact')
+      .evaluateAll((els) => els.map((el) => el.id)),
+    ['name', 'experience', 'cache', 'contact'],
+  );
+  await page.getByRole('link', { name: 'Explore my career' }).click();
+  await checkAnchor(page, '#experience');
+  const career = page.locator('#experience');
+  const entries = career.locator('[aria-haspopup="dialog"]');
+  const slider = career.getByRole('slider', { name: 'Career milestones' });
+  const dots = career.locator('.stop');
+  await slider.waitFor();
+  assert.equal(await entries.count(), jobs.length);
+  assert.deepEqual(await dots.allInnerTexts(), ['2018', '2020', '2021', '2022', 'Present']);
+  for (const [company] of jobs) {
+    const entry = entries.filter({ hasText: company });
+    const title = company === 'Nordstrom' ? 'Software Engineering Intern' : 'Software Engineer';
+    assert.ok(await entry.isVisible(), 'Missing ' + company);
+    assert.ok((await entry.innerText()).includes(title), 'Missing title at ' + company);
+  }
+  for (const [index, [company, description]] of jobs.entries()) {
+    await slider.press(index === 0 ? 'Home' : 'ArrowRight');
+    assert.equal(await slider.inputValue(), String(index));
+    assert.ok((await slider.getAttribute('aria-valuetext')).includes(company));
+    assert.match(await dots.nth(index).getAttribute('class'), /active/);
+    assert.equal(await entries.nth(index).getAttribute('aria-current'), 'true');
+    // A milestone can open via the slider or from its individual row.
+    const trigger = index === 0 ? slider : entries.nth(index);
+    await trigger.press(index === 1 ? 'Space' : 'Enter');
+    const dialog = page.getByRole('dialog', { name: new RegExp(company) });
+    await dialog.waitFor();
+    assert.match(await dialog.innerText(), description);
+    assert.ok(
+      await dialog.evaluate(
+        (el) => el.contains(document.activeElement) && el.scrollWidth <= el.clientWidth,
+      ),
+      'Popup lost focus or overflowed at ' + company,
+    );
+    if (company === 'JPMorgan Chase') {
+      await dialog.getByRole('link', { name: 'Try the caching demo' }).click();
+      await dialog.waitFor({ state: 'hidden' });
+      // The dialog hands focus to the destination on the next animation frame.
+      await page.locator('#cache:focus').waitFor();
+      await checkAnchor(page, '#cache');
+    } else {
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      assert.ok(await trigger.evaluate((el) => document.activeElement === el), company);
+    }
+  }
+}
+
+// Exercise the browser's native range gesture, including thumb movement on a phone.
+async function checkTouchCareer(page) {
+  await page.goto('/v6/#experience');
+  await page.waitForFunction(() => document.fonts.status === 'loaded');
+  await page.locator('#experience [aria-haspopup="dialog"]').first().waitFor();
+  const slider = page.locator('#experience input[type="range"]');
+  await slider.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const { x, y, width, height } = await slider.boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  const point = (fraction) => ({ x: x + width * fraction, y: y + height / 2 });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(0.97)] });
+  for (const fraction of [0.75, 0.5, 0.25, 0.03]) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(fraction)] });
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+  assert.equal(await slider.inputValue(), '0');
+  await page.locator('#experience [aria-haspopup="dialog"]').filter({ hasText: 'Nordstrom' }).tap();
+  const dialog = page.getByRole('dialog', { name: /Nordstrom/ });
+  await dialog.getByRole('button', { name: 'Close job details' }).tap();
+  await dialog.waitFor({ state: 'hidden' });
+}
+
+async function checkAccessibility(page, name, width) {
+  const violations = await page.evaluate(async () =>
+    (await window.axe.run()).violations.map((v) => [
+      v.id,
+      ...v.nodes.slice(0, 3).map((n) => n.target),
+    ]),
+  );
+  if (violations.length) failures.push([name, width, violations]);
+}
+
 // Finish lazy image requests before navigating away, and fail on undecodable artwork.
 async function checkImages(page) {
   await page.evaluate(async () => {
@@ -47,7 +180,17 @@ try {
             await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
           });
           assert.equal(await page.locator('h1').count(), 1);
-          const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+          assert.deepEqual(
+            await page.locator('#siteLinks a, .contactToggle, .siteResume').evaluateAll((links) =>
+              links.map((link) => link.textContent.trim()),
+            ),
+            ['Work', 'Playground', 'About', 'Contact', 'Résumé'],
+            'Primary navigation must stay consistent across pages',
+          );
+          await checkContact(page);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - innerWidth,
+          );
           if (overflow > 0) failures.push([name, width, overflow]);
           if (engine === chromium && [1440, 390, 840].includes(width)) {
             if (name === 'playground') {
@@ -62,21 +205,32 @@ try {
             }
             await page.screenshot({ path: 'review/' + name + width + '.png', fullPage: true });
             await page.evaluate(axe.source);
-            const violations = await page.evaluate(async () =>
-              (await window.axe.run()).violations.map((v) => [
-                v.id,
-                ...v.nodes.slice(0, 3).map((n) => n.target),
-              ]),
-            );
-            if (violations.length) failures.push([name, width, violations]);
+            await checkAccessibility(page, name, width);
+            if (name === 'home' && width !== 840) {
+              await page
+                .locator('#experience [aria-haspopup="dialog"]')
+                .filter({ hasText: 'Axon' })
+                .click();
+              await page.getByRole('dialog', { name: /Axon/ }).waitFor();
+              await page.screenshot({ path: 'review/dialog' + width + '.png' });
+              await checkAccessibility(page, 'dialog', width);
+              await page.keyboard.press('Escape');
+            }
+          }
+          if (name === 'home' && width === 320) {
+            await page.getByRole('link', { name: 'Explore my career' }).click();
+            await checkAnchor(page, '#experience');
+            await page.getByRole('button', { name: /JPMorgan Chase/ }).click();
+            await page.getByRole('link', { name: 'Try the caching demo' }).click();
+            await checkAnchor(page, '#cache');
           }
         }
       }
       await page.goto('/');
       assert.equal(await page.locator('#about').count(), 0);
-      await page.getByRole('link', { name: 'About', exact: true }).click();
+      await followNav(page, '/about/');
       await page.waitForURL(atPath('/about'));
-      assert.equal(await page.locator('nav [aria-current]').innerText(), 'About');
+      assert.equal(await page.locator('nav [aria-current="page"]').textContent(), 'About');
       assert.equal(await page.locator('canvas, #cache, #experience').count(), 0);
       for (const path of ['/about', '/about.html']) {
         await page.goto(path);
@@ -92,33 +246,37 @@ try {
       await page.locator('figcaption b').getByText('Philadelphia').waitFor();
       await page.getByLabel('Next place').click();
       await page.locator('figcaption b').getByText('Dhaka').waitFor();
-      await page.getByText('Nike', { exact: true }).click();
-      await page
-        .locator('.selection')
-        .getByText(/Connecting stores/)
-        .waitFor();
-      await page.getByRole('button', { name: 'JPMorgan Chase' }).click();
-      await page.locator('.selection').getByText('Payments', { exact: true }).waitFor();
+      await checkCareer(page);
       const before = requests;
       const cache = page.locator('#cache');
-      await cache.getByText('Load full image').click();
-      const bytes = (await stat('public/projects/dhaka-dash.webp')).size.toLocaleString('en-US');
-      await cache.getByText('Cache miss. Fetched ' + bytes + ' bytes from this site.').waitFor();
-      await cache.getByText('Request again').click();
+      const bytes = (await stat('public/projects/dhaka-dash.webp')).size;
+      const kb = (bytes / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' KB';
+      const request = cache.getByRole('button', { name: 'Request image' });
+      await request.press('Enter');
+      await cache.getByText('Cache miss. Downloaded ' + kb).waitFor();
+      assert.equal(await cache.locator('button.primary:focus').count(), 1);
+      await page.keyboard.press('Enter');
       await cache.getByText('Cache hit.', { exact: false }).waitFor();
+      await cache.getByText(kb + ' saved').waitFor();
+      await cache.getByText('Skipped', { exact: true }).waitFor();
       assert.equal(requests - before, 1);
       await cache.getByText('Clear cache').click();
-      await cache.getByText('Load full image').click();
+      await cache.getByText('Empty', { exact: true }).waitFor();
+      await cache.getByText('Request image').click();
       await cache.getByText(/Cache miss/).waitFor();
       assert.equal(requests - before, 2);
       if (engine === chromium) {
         await page.getByRole('button', { name: 'Sprout' }).click();
-        await cache.getByText('Load full image').click();
+        await cache.getByText('Request image').click();
         await cache.getByText(/Cache miss/).waitFor();
         await page.getByRole('button', { name: 'Dhaka Dash' }).click();
-        await cache.getByText('Load full image').click();
+        await cache.getByText('Request again').click();
         await cache.getByText(/Cache hit/).waitFor();
         assert.equal(requests - before, 2);
+        await cache.locator('summary').click();
+        await cache.getByText(/old copy/).waitFor();
+        await cache.locator('.samples a').click();
+        await page.waitForURL('**/playground/#dhaka-dash');
         await page.goto('/#rate-limiter');
         await page.waitForURL('**/playground/#rate-limiter');
       }
@@ -137,6 +295,13 @@ try {
         });
         await touch.goto('/');
         await touch.waitForFunction(() => document.fonts.status === 'loaded');
+        await touch.locator('.siteToggle').tap();
+        await touch.locator('#siteLinks:popover-open').waitFor();
+        await touch.locator('.contactToggle').tap();
+        await touch.locator('#contactLinks:popover-open').waitFor();
+        assert.equal(await touch.locator('#siteLinks:popover-open').count(), 0);
+        await touch.touchscreen.tap(10, 300);
+        await touch.locator('#contactLinks').waitFor({ state: 'hidden' });
         const globe = touch.locator('canvas');
         const before = await globe.screenshot();
         await touch.getByLabel('Next place').tap();
@@ -145,6 +310,17 @@ try {
         assert.notDeepEqual(before, await globe.screenshot());
         await touch.locator('figcaption a').tap();
         await touch.waitForURL('**/playground/#bengalis');
+        await checkTouchCareer(touch);
+        await touch.goto('/v6/#cache');
+        const demo = touch.locator('#cache');
+        await demo.getByRole('button', { name: 'Bengalis of Philadelphia' }).tap();
+        await demo.getByText('Request image').tap();
+        await demo.getByText(/Cache miss/).waitFor();
+        await demo.getByText('Request again').tap();
+        await demo.getByText(/Cache hit/).waitFor();
+        await demo.getByText('1 download', { exact: true }).waitFor();
+        await demo.locator('.samples a').tap();
+        await touch.waitForURL('**/v6/playground/#bengalis');
         await touch.close();
       }
       await page.goto('/v5/#rate-limiter');
@@ -153,17 +329,25 @@ try {
       await page.getByRole('button', { name: 'Retry request' }).click();
       await page.getByText('Retry accepted at 11s').waitFor();
       assert.equal(new URL(page.url()).pathname, '/v5/');
-      const assets = await page.locator('[src], [href^="/"]').evaluateAll((nodes) =>
-        nodes.map((node) => node.getAttribute('src') || node.getAttribute('href')),
+      const assets = await page
+        .locator('[src], [href^="/"]')
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute('src') || node.getAttribute('href')),
+        );
+      assert.deepEqual(
+        assets.filter((path) => !path.startsWith('/v5/')),
+        [],
       );
-      assert.deepEqual(assets.filter((path) => !path.startsWith('/v5/')), []);
       await page.goto('/v6/');
       await page.locator('#cache').waitFor();
       for (const section of ['work', 'playground', 'about']) {
-        await page.locator('nav a[href="/v6/' + section + '/"]').click();
+        await followNav(page, '/v6/' + section + '/');
         await page.waitForURL(atPath('/v6/' + section));
         await checkImages(page);
-        assert.equal(await page.locator('nav [aria-current]').innerText(), section[0].toUpperCase() + section.slice(1));
+        assert.equal(
+          await page.locator('nav [aria-current="page"]').textContent(),
+          section[0].toUpperCase() + section.slice(1),
+        );
       }
       await page.goto('/v6/#rate-limiter');
       await page.waitForURL('**/v6/playground/#rate-limiter');
@@ -184,10 +368,19 @@ try {
       ]) {
         await noJS.goto(route);
         assert.equal(await noJS.locator('h1').textContent(), h1);
+        if (route === '/' || route === '/v6/') {
+          await checkContact(noJS);
+          const links = noJS.locator('#experience a[href^="' + route + 'work/#"]');
+          assert.equal(await links.count(), jobs.length);
+          await links.filter({ hasText: 'Nike' }).click();
+          await noJS.waitForURL(atPath(route + 'work'));
+          const target = new URL(noJS.url()).hash;
+          assert.match(await noJS.locator(target).innerText(), /built data pipelines/);
+        }
       }
       console.log(
         engine.name(),
-        'routes, controls, cache, limiter, JS-off verified',
+        'routes, contact, career, dialogs, controls, cache, limiter, JS-off verified',
         JSON.stringify(failures).slice(0, 980),
       );
     } finally {

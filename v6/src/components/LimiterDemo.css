@@ -4,7 +4,7 @@
   border: 1px solid #414346;
   background: var(--panel);
   border-radius: 1rem;
-  scroll-margin-top: calc(var(--nav-height) + 1rem);
+  scroll-margin-top: 1rem;
 }
 .demo-actions,
 .demo-actions button {

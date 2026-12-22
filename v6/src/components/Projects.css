@@ -23,7 +23,7 @@
 }
 #projects article,
 #backend {
-  scroll-margin-top: calc(var(--nav-height) + 1.5rem);
+  scroll-margin-top: 1.5rem;
 }
 #projects img {
   display: block;

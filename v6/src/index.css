@@ -12,7 +12,6 @@
   --line: #303234;
   --accent: #ff792e;
   --hot: #ff995a;
-  --nav-height: 5rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --mono: 'JetBrains Mono', monospace;
   background: var(--surface);
@@ -25,7 +24,7 @@
 
 /* Leave a small margin when following in-page links. */
 :where(main, main [id], main a, main button, main summary, main video, footer a) {
-  scroll-margin-top: var(--nav-height);
+  scroll-margin-top: 0.75rem;
 }
 
 body,
@@ -114,12 +113,6 @@ button:active {
       color 0.16s ease,
       background-color 0.16s ease,
       border-color 0.16s ease;
-  }
-}
-
-@media (max-width: 47.999rem) {
-  :root {
-    --nav-height: 4.25rem;
   }
 }
 
