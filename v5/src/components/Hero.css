@@ -1,0 +1,63 @@
+.hero {
+  display: grid;
+  grid-template-columns: 54% 44%;
+  column-gap: 2%;
+  align-items: center;
+  padding-block: clamp(3.5rem, 6vw, 5.75rem);
+}
+h1 { font-size: clamp(2.5rem, 5.65vw, 4.85rem); letter-spacing: -.04em; font-weight: 650; }
+h1 span, .role { color: var(--accent); }
+.role { font-size: clamp(1.55rem, 2.8vw, 2.4rem); font-weight: 480; line-height: 1.25; letter-spacing: -.035em; margin-top: .55rem; }
+.summary { font-size: clamp(1rem, 1.32vw, 1.125rem); margin-block: 1.7rem 2rem; max-width: min(48ch, 94%); }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.8rem; font-size: .95rem; font-weight: 550; }
+.primary { background: var(--accent); color: var(--surface); gap: .9rem; padding: 0 1.25rem; min-height: 52px; border-radius: .45rem; }
+.primary:is(:hover,:active) { background: var(--hot); color: var(--surface); }
+.project-preview {
+  margin-top: 2rem;
+  font-size: .875rem;
+  color: var(--text);
+  font-weight: 480;
+}
+.project-preview span { display: flex; margin-inline: .15rem .5rem; }
+.project-preview img {
+  width: 3.15rem;
+  height: 2.2rem;
+  object-fit: cover;
+  border-radius: .32rem;
+  border: 2px solid var(--surface);
+}
+.project-preview img + img { margin-left: -1.25rem; }
+.project-preview img:first-child { transform: rotate(-10deg); }
+.project-preview img:nth-child(2) { transform: translateY(-.22rem); }
+.project-preview img:last-child { transform: rotate(8deg); }
+.project-preview svg { color: var(--accent); }
+.hero .system { display: block; width: 108%; margin-left: -4%; color: var(--accent); }
+@media (max-width: 47.999rem) {
+  .hero { grid-template-columns: 1fr; padding-block: 2.5rem 1.5rem; gap: .5rem; }
+  h1 { font-size: clamp(2rem, 10.8vw, 4.5rem); }
+  .summary { max-width: 50ch; margin-block: 1.25rem 1.6rem; }
+  .actions { gap: .6rem 1.25rem; font-size: .875rem; }
+  .primary { padding-inline: 1rem; min-height: 48px; gap: .55rem; }
+  .project-preview { margin-top: 1.4rem; font-size: .83rem; }
+  .project-preview img { width: 2.85rem; height: 2rem; }
+  .hero .system { width: min(100%, 17rem); margin-inline: auto; }
+}
+@media (max-width: 23rem) {
+  .actions { gap: .5rem .9rem; font-size: .8125rem; }
+  .primary { padding-inline: .8rem; }
+}
+
+/* The two boards separate once, exposing the copper layer between them. */
+@media (prefers-reduced-motion: no-preference) {
+  .system-cover { animation: open-stack 740ms var(--ease-out); --offset: 56px; }
+  .system-base { animation: open-stack 740ms var(--ease-out); --offset: -62px; }
+  .system-guides { animation: show-guides 400ms 120ms both; }
+  .system .pulse { animation: trace 540ms 310ms ease-out; }
+  .project-preview img { transition: transform .25s var(--ease-out); }
+  .project-preview:is(:hover, :focus-visible) img:first-child { transform: translateX(-.3rem) rotate(-14deg); }
+  .project-preview:is(:hover, :focus-visible) img:nth-child(2) { transform: translateY(-.55rem); }
+  .project-preview:is(:hover, :focus-visible) img:last-child { transform: translateX(.3rem) rotate(13deg); }
+  @keyframes open-stack { from { translate: 0 var(--offset); } to { translate: 0 0; } }
+  @keyframes show-guides { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes trace { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -101; } }
+}

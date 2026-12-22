@@ -4,56 +4,29 @@ Personal portfolio showcasing my software engineering work and projects.
 
 [Visit wasifsiddique.com](https://wasifsiddique.com/)
 
-## Tech Stack
+[Phase 6](https://wasifsiddique.com/v6/) is also the main site. [Phase 5](https://wasifsiddique.com/v5/) preserves the earlier single-page portfolio and rate limiter.
 
-- React + TypeScript with Vite
-- Local Sora and JetBrains Mono fonts, SVG and CSS motion
-- Netlify for hosting
-- Custom CSS (Grid, Flexbox)
+## Local development
 
-## Local Development
+Use Node 24. Run these commands from the repository root to preview both versions.
 
 ```bash
-# Use Node 24.15+ LTS and install the locked dependencies
+cd v6
 npm ci
-
-# Start dev server
-npm start
-
-# Run tests and audit dependencies
 npm test
-npm audit
-
-# Build for production
 npm run build
+npm run preview
 ```
 
-## Project Structure
-
-```
-portfolio/
-├── public/
-│   ├── resume/              # Resume PDF
-│   ├── projects/            # Project artwork and screenshots
-│   ├── portrait.webp
-│   └── logo.svg            # Custom WS logo
-├── src/
-│   ├── components/
-│   │   ├── Hero.tsx
-│   │   ├── Experience.tsx
-│   │   ├── About.tsx
-│   │   ├── Projects.tsx
-│   │   ├── Contact.tsx
-│   │   └── Navigation.tsx
-│   └── App.tsx
-```
+Open [the preview](http://127.0.0.1:60223/), [Phase 6](http://127.0.0.1:60223/v6/) or [Phase 5](http://127.0.0.1:60223/v5/). Use `npm start` in `v6/` for live development of the current site. See [the Phase 6 notes](v6/README.md) for browser checks and design details.
 
 ## Deployment
 
-Netlify publishes the static site from the build directory.
+The root [Netlify configuration](netlify.toml) selects `v6/` as the base directory. Pushes to `master` build both versions with `npm run build` and publish `v6/build/`. GitHub Actions checks the same output.
 
-Build command: `npm run build`  
-Publish directory: `build`
+- `v6/` contains the active React and TypeScript site and the build scripts.
+- `v5/` is the original snapshot from commit `15d3ec4`. The build works on a temporary copy and gives its assets a separate `/v5/` path.
+- The original root app remains available for local Phase 5 development. Its build directory is outside the published site.
 
 ## Contact
 

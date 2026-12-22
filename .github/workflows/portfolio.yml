@@ -13,14 +13,18 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: v6
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version-file: .nvmrc
+          node-version-file: v6/.nvmrc
           cache: npm
+          cache-dependency-path: v6/package-lock.json
       - run: npm ci --ignore-scripts --no-audit
       - run: npm audit --audit-level=high
       - run: npm test
@@ -28,9 +32,22 @@ jobs:
       - name: Verify production assets
         run: |
           test -s build/index.html
+          test -s build/work/index.html
+          test -s build/playground/index.html
+          test -s build/about/index.html
+          for page in index work/index about/index playground/index; do
+            test -s "build/v6/$page.html"
+            grep -q 'href="/v6/work/"' "build/v6/$page.html"
+          done
+          grep -q 'id="cache"' build/v6/index.html
+          grep -q 'id="rate-limiter"' build/v5/index.html
+          grep -q 'src="/v5/assets/' build/v5/index.html
+          test -s build/v5/projects/mindpulse.mp4
+          test -s build/v5/resume/Wasif_Sarwar_Siddique_Resume.pdf
           test -s build/sitemap.xml
           test -s build/projects/mindpulse.mp4
-          grep -q 'id="rate-limiter"' build/index.html
+          grep -q 'id="cache"' build/index.html
+          grep -q 'id="rate-limiter"' build/playground/index.html
           test -s build/resume/Wasif_Sarwar_Siddique_Resume.pdf
           test -s build/manifest.json
           test -s build/third-party-notices.txt
@@ -39,6 +56,7 @@ jobs:
           test -s build/favicon.ico
           test -s build/og-image.png
           test -s build/portrait.webp
+          ls build/assets/newsreader-latin-wght-normal-*.woff2
           ls build/assets/sora-latin-wght-normal-*.woff2
           ls build/assets/jetbrains-mono-latin-400-normal-*.woff2
           grep -q 'src="/assets/' build/index.html

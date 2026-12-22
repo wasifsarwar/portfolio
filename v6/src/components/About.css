@@ -1,0 +1,114 @@
+.personal {
+  display: grid;
+  grid-template-columns: 37% 54%;
+  justify-content: space-between;
+  align-items: start;
+  padding: clamp(2.5rem, 5.5vw, 5rem) 3% clamp(3.25rem, 6vw, 6rem);
+}
+.album {
+  position: relative;
+  isolation: isolate;
+  margin-block: 0.75rem 4.5rem;
+}
+.album::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -12%;
+  background:
+    url('/sky.svg') center,
+    radial-gradient(ellipse, #74381666, transparent 70%);
+  mask-image: radial-gradient(ellipse, #000 50%, transparent 76%);
+}
+.album img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.album .portrait {
+  width: 88%;
+  margin-inline: auto;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  object-position: 50% 26%;
+  border-radius: 1rem;
+}
+.album a {
+  position: absolute;
+  width: 53%;
+  bottom: -2rem;
+  padding: 1.45%;
+  background: #f8f4eb;
+  box-shadow: 0 10px 22px #0506096b;
+  border-radius: 3px;
+  rotate: -9deg;
+}
+.album a + a {
+  right: 0;
+  bottom: -3rem;
+  rotate: 8deg;
+}
+.album a:is(:hover, :focus-visible) {
+  z-index: 1;
+  scale: 1.08;
+  rotate: 0deg;
+}
+.story h1 {
+  font-size: clamp(2.85rem, 5.35vw, 4.85rem);
+}
+.story h1 span,
+.story .write {
+  color: var(--accent);
+}
+.story h2 {
+  margin-block: 2rem 0.65rem;
+  font-size: clamp(1.24rem, 1.7vw, 1.48rem);
+  letter-spacing: -0.025em;
+}
+.story h1 + p {
+  margin-top: 1.25rem;
+  font-size: clamp(1rem, 1.3vw, 1.12rem);
+}
+.story p + p {
+  margin-top: 0.8rem;
+}
+.story p a {
+  display: inline;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--accent);
+  color: var(--ink);
+}
+.story p a:hover,
+.story .write:hover {
+  color: var(--hot);
+}
+.story .write {
+  margin-top: 1.5rem;
+  gap: 0.6rem;
+  font-weight: 520;
+}
+@media (min-width: 53rem) and (min-height: 42rem) {
+  .album {
+    position: sticky;
+    top: 4rem;
+  }
+}
+@media (max-width: 52.99rem) {
+  .personal {
+    display: block;
+    max-width: 37rem;
+    padding-inline: 0;
+  }
+  .album {
+    width: min(68%, 15rem);
+    margin: 0 auto 5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .album a {
+    transition:
+      rotate 0.36s var(--ease-out),
+      scale 0.36s var(--ease-out);
+  }
+}
