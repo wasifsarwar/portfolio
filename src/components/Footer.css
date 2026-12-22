@@ -1,12 +1,2 @@
-/* Footer */
-.footer {
-  background: #0a0a0a;
-  padding: 2rem 0;
-  text-align: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.footer p {
-  color: #666;
-  font-size: 0.9rem;
-}
+footer { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding-block: 1.6rem; }
+footer, footer p { font-size: .825rem; color: var(--muted); }

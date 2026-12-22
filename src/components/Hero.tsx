@@ -1,82 +1,33 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { ArrowDown, ArrowDownRight, Mail } from 'lucide-react';
+import { email } from '../profile';
+import SystemIllustration from './SystemIllustration';
 import './Hero.css';
 
-interface HeroProps {
-  scrollToSection: (sectionId: string) => void;
-}
-
-const Hero: React.FC<HeroProps> = ({ scrollToSection }) => {
-  const [displayedText, setDisplayedText] = useState('');
-  const fullText = 'Wasif Siddique';
-
-  useEffect(() => {
-    let currentIndex = 0;
-    const typingInterval = setInterval(() => {
-      if (currentIndex <= fullText.length) {
-        setDisplayedText(fullText.slice(0, currentIndex));
-        currentIndex++;
-      } else {
-        clearInterval(typingInterval);
-      }
-    }, 80); // Speed of typing (80ms per character)
-
-    return () => clearInterval(typingInterval);
-  }, []);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        delayChildren: 0.3,
-        staggerChildren: 0.2
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1
-    }
-  };
-
+export default function Hero() {
   return (
-    <section id="home" className="hero">
-      <motion.div
-        className="hero-content"
-        initial="hidden"
-        animate="visible"
-        variants={containerVariants}
-      >
-        <motion.h1 variants={itemVariants}>
-          Hello, I'm <span className="highlight typewriter">{displayedText}<span className="cursor">|</span></span>
-        </motion.h1>
-        <motion.p variants={itemVariants} className="hero-subtitle">
-          Software Engineer
-        </motion.p>
-        <motion.p variants={itemVariants} className="hero-description">
-          I build reliable, high‑throughput backend services and distributed systems in Java, Golang, and TypeScript‑React, with 4.5 years of experience working at global scale.
-        </motion.p>
-        <motion.div variants={itemVariants} className="hero-buttons">
-          <button
-            className="cta-primary"
-            onClick={() => scrollToSection('projects')}
-          >
-            View Projects
-          </button>
-          <button
-            className="cta-secondary"
-            onClick={() => scrollToSection('contact')}
-          >
-            Get In Touch
-          </button>
-        </motion.div>
-      </motion.div>
+    <section id="home" tabIndex={-1} className="wrap hero" aria-labelledby="name">
+      <div className="intro">
+        <h1 id="name">Wasif Siddique<span aria-hidden="true">.</span></h1>
+        <p className="role">Backend Engineer</p>
+        <p className="summary">
+          I build distributed systems in <strong>Go and Java</strong>. My API at Axon processed
+          over <strong>600,000 evidence items a month</strong>. At Nike, I built pipelines
+          that handled <strong>50&nbsp;million transactions a day</strong>.
+        </p>
+        <div className="actions">
+          <a className="primary" href="#experience">View experience <ArrowDown size={18} /></a>
+          <a className="email" href={'mailto:' + email}><Mail size={18} /> Email me</a>
+        </div>
+        <a className="project-preview" href="#projects">
+          <span aria-hidden="true">
+            <img src="/projects/philadelphia-thumb.webp" alt="" />
+            <img src="/projects/garden-thumb.webp" alt="" />
+            <img src="/projects/dhaka-thumb.webp" alt="" />
+          </span>
+          Explore my projects <ArrowDownRight size={16} />
+        </a>
+      </div>
+      <SystemIllustration />
     </section>
   );
-};
-
-export default Hero;
+}

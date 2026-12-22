@@ -1,0 +1,45 @@
+name: Portfolio
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - run: npm run build
+      - name: Verify production assets
+        run: |
+          test -s build/index.html
+          test -s build/sitemap.xml
+          test -s build/projects/mindpulse.mp4
+          grep -q 'id="rate-limiter"' build/index.html
+          test -s build/resume/Wasif_Sarwar_Siddique_Resume.pdf
+          test -s build/manifest.json
+          test -s build/third-party-notices.txt
+          test -s build/projects/mindpulse.vtt
+          test -s build/logo.svg
+          test -s build/favicon.ico
+          test -s build/og-image.png
+          test -s build/portrait.webp
+          ls build/assets/sora-latin-wght-normal-*.woff2
+          ls build/assets/jetbrains-mono-latin-400-normal-*.woff2
+          grep -q 'src="/assets/' build/index.html
+          if grep -q '%PUBLIC_URL%' build/index.html; then exit 1; fi

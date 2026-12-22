@@ -21,3 +21,8 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Local design reviews and tool worktrees
+/PHASES.md
+/review/
+/.claude/worktrees/

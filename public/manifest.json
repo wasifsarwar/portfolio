@@ -1,15 +1,16 @@
 {
   "short_name": "Wasif Siddique",
-  "name": "Wasif Sarwar Siddique - Software Engineer Portfolio",
+  "name": "Wasif Siddique — Backend Engineer",
+  "lang": "en",
   "icons": [
     {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#0a0a0a"
+  "theme_color": "#101112",
+  "background_color": "#101112"
 }

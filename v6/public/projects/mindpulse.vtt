@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+The sample check-in shows medication taken,
+mood 10 out of 10 and sleep 9 out of 10.
+
+00:00:05.000 --> 00:00:09.800
+The user rates activity 10 out of 10
+and types “I’ve been feeling great.”
+
+00:00:09.800 --> 00:00:11.600
+The user submits the check-in.
+
+00:00:11.600 --> 00:00:18.000
+The prototype displays a low-risk result
+and suggests keeping up the routine.

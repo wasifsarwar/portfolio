@@ -1,14 +1,11 @@
-import React from 'react';
+import { ArrowUp } from 'lucide-react';
 import './Footer.css';
 
-const Footer: React.FC = () => {
-  const currentYear = new Date().getFullYear();
-
+export default function Footer() {
   return (
-    <footer className="footer">
-      <p>&copy; {currentYear} Wasif Sarwar Siddique. All rights reserved.</p>
+    <footer className="wrap">
+      <p suppressHydrationWarning>© {new Date().getFullYear()} Wasif Sarwar Siddique</p>
+      <a href="#home">Back to top <ArrowUp size={16} /></a>
     </footer>
   );
-};
-
-export default Footer;
+}

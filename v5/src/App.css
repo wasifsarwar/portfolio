@@ -1,0 +1,24 @@
+.wrap { width: min(73rem, 100% - 2 * clamp(1.125rem, 5vw, 4.5rem)); margin-inline: auto; }
+.skip {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 3;
+  transform: translateY(-180%);
+  background: var(--ink);
+  color: var(--surface);
+  padding: .8rem 1rem;
+}
+.skip:focus { transform: none; color: var(--surface); }
+.section {
+  padding-block: clamp(2.5rem, 4.2vw, 4rem);
+  border-top: 1px solid var(--line);
+}
+h1, h2, h3 { text-wrap: balance; font-weight: 600; line-height: 1.15; }
+h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: -.04em; }
+h3 { font-size: clamp(1.35rem, 2vw, 1.65rem); letter-spacing: -.03em; }
+p { max-width: 68ch; line-height: 1.75; color: var(--text); text-wrap: pretty; }
+strong { color: var(--ink); font-weight: 520; }
+@media (max-width: 42rem) {
+  p { font-size: .95rem; }
+}

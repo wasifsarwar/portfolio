@@ -1,0 +1,10 @@
+.address { margin-block: .75rem; font-size: clamp(1.05rem, 4.35vw, 3rem); font-weight: 520; letter-spacing: -.035em; color: var(--accent); overflow-wrap: anywhere; max-width: 100%; }
+.address:hover { color: var(--hot); }
+.address svg { width: .85em; height: .85em; }
+.connect {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1.65rem;
+  font-size: .9rem;
+  margin-top: .6rem;
+}
