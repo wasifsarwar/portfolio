@@ -9,6 +9,19 @@ const server = process.env.AUDIT_URL
 const url = process.env.AUDIT_URL || server.resolvedUrls.local[0];
 await mkdir('review', { recursive: true });
 const failures = [];
+// Netlify can serve /about without the trailing slash used by the local preview.
+const atPath = (path) => (url) => url.pathname === path || url.pathname === path + '/';
+// Finish lazy image requests before navigating away, and fail on undecodable artwork.
+async function checkImages(page) {
+  await page.evaluate(async () => {
+    await Promise.all(
+      [...document.images].map((img) => {
+        img.loading = 'eager';
+        return img.decode();
+      }),
+    );
+  });
+}
 try {
   for (const engine of [chromium, webkit, firefox]) {
     const browser = await engine.launch();
@@ -28,6 +41,7 @@ try {
         for (const width of engine === chromium ? [1440, 390, 320, 768, 840, 1024] : [1280, 375]) {
           await page.setViewportSize({ width, height: width > 1000 ? 900 : 844 });
           await page.goto(route);
+          await checkImages(page);
           await page.evaluate(async () => {
             await document.fonts.ready;
             await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -46,14 +60,6 @@ try {
                 window.scrollTo(0, 0);
               });
             }
-            await page.evaluate(() =>
-              Promise.all(
-                [...document.images].map((img) => {
-                  img.loading = 'eager';
-                  return img.decode();
-                }),
-              ),
-            );
             await page.screenshot({ path: 'review/' + name + width + '.png', fullPage: true });
             await page.evaluate(axe.source);
             const violations = await page.evaluate(async () =>
@@ -69,7 +75,7 @@ try {
       await page.goto('/');
       assert.equal(await page.locator('#about').count(), 0);
       await page.getByRole('link', { name: 'About', exact: true }).click();
-      await page.waitForURL('**/about/');
+      await page.waitForURL(atPath('/about'));
       assert.equal(await page.locator('nav [aria-current]').innerText(), 'About');
       assert.equal(await page.locator('canvas, #cache, #experience').count(), 0);
       for (const path of ['/about', '/about.html']) {
@@ -77,10 +83,10 @@ try {
         await page.getByRole('heading', { name: 'Hi, I’m Wasif.' }).waitFor();
       }
       await page.goto('/#about');
-      await page.waitForURL('**/about/');
+      await page.waitForURL(atPath('/about'));
       await page.goto('/');
       await page.locator('figcaption a').click();
-      await page.waitForURL('**/about/');
+      await page.waitForURL(atPath('/about'));
       await page.goto('/');
       await page.getByLabel('Next place').press('Enter');
       await page.locator('figcaption b').getByText('Philadelphia').waitFor();
@@ -117,6 +123,7 @@ try {
         await page.waitForURL('**/playground/#rate-limiter');
       }
       await page.goto('/playground/');
+      await checkImages(page);
       for (let i = 0; i < 4; i++) await page.getByText('Send request').click();
       await page.getByText('Request 4 declined').waitFor();
       await page.getByText('Reset', { exact: true }).click();
@@ -141,6 +148,7 @@ try {
         await touch.close();
       }
       await page.goto('/v5/#rate-limiter');
+      await checkImages(page);
       await page.getByRole('button', { name: 'Advance to 11s' }).click();
       await page.getByRole('button', { name: 'Retry request' }).click();
       await page.getByText('Retry accepted at 11s').waitFor();
@@ -153,11 +161,13 @@ try {
       await page.locator('#cache').waitFor();
       for (const section of ['work', 'playground', 'about']) {
         await page.locator('nav a[href="/v6/' + section + '/"]').click();
-        await page.waitForURL('**/v6/' + section + '/');
+        await page.waitForURL(atPath('/v6/' + section));
+        await checkImages(page);
         assert.equal(await page.locator('nav [aria-current]').innerText(), section[0].toUpperCase() + section.slice(1));
       }
       await page.goto('/v6/#rate-limiter');
       await page.waitForURL('**/v6/playground/#rate-limiter');
+      await checkImages(page);
       await page.getByText('Send request').waitFor();
       const noJS = await browser.newPage({ baseURL: url, javaScriptEnabled: false });
       for (const [route, h1] of [
