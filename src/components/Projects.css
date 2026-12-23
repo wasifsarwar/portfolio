@@ -25,7 +25,7 @@
 #backend {
   scroll-margin-top: 1.5rem;
 }
-#projects img {
+#projects article img {
   display: block;
   width: 100%;
   height: auto;
@@ -45,6 +45,11 @@
 .gallery article:has(.launch:is(:hover, :focus-visible)) img {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+#projects .lab {
+  width: 100%;
+  margin-top: var(--section-space);
+  border-block: 1px solid var(--line);
 }
 .feature {
   display: grid;

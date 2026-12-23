@@ -4,25 +4,28 @@ import land from '../land.json';
 
 const places = [
   {
+    name: 'Dhaka',
+    lat: 23.81,
+    lon: 90.41,
+    story: 'I was born and raised in Dhaka. Bengali music, paintings, and TV shows still make me feel close to home, even from thousands of miles away.',
+    link: 'My game, Dhaka Dash',
+    href: '/playground/#dhaka-dash',
+  },
+  {
     name: 'Seattle',
     lat: 47.606,
     lon: -122.332,
-    story: 'I studied aeronautics here.',
-    href: '/about/',
+    story: 'My family and I immigrated here from Dhaka. I love Seattle’s coffee, the outdoors, and the tech scene. Building websites in a class at UW got me hooked on coding. My Nordstrom internship convinced me to make it my career.',
+    link: 'My internships at Nordstrom',
+    href: '/work/#nordstrom',
   },
   {
     name: 'Philadelphia',
     lat: 39.953,
     lon: -75.165,
-    story: 'A Bengali community archive.',
+    story: 'JPMorgan Chase brought me to Philly. I love solving hard problems with my team. It’s easy to strike up a conversation here, and the friends I’ve made are why I call this city home.',
+    link: 'Bengalis of Philadelphia',
     href: '/playground/#bengalis',
-  },
-  {
-    name: 'Dhaka',
-    lat: 23.81,
-    lon: 90.41,
-    story: 'The setting for Dhaka Dash.',
-    href: '/playground/#dhaka-dash',
   },
 ];
 
@@ -190,7 +193,7 @@ export function drawGlobe(ctx: CanvasRenderingContext2D, lon: number, selected: 
 export default function Globe() {
   const [selected, setSelected] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const angle = useRef(-48);
+  const angle = useRef(places[0].lon - 40);
   const startX = useRef<number | null>(null);
   const change = (step: number) => setSelected((i) => (i + step + places.length) % places.length);
   useEffect(() => {
@@ -234,9 +237,8 @@ export default function Globe() {
       media.removeEventListener('change', resize);
     };
   }, [selected]);
-  const p = places[selected];
   return (
-    <figure className="planet" aria-label="Places behind my work">
+    <figure className="planet" aria-label="Three cities I’ve called home">
       <canvas
         ref={canvas}
         aria-hidden="true"
@@ -259,15 +261,20 @@ export default function Globe() {
         <button aria-label="Previous place" onClick={() => change(-1)}>
           <ChevronLeft size={19} />
         </button>
-        <div aria-live="polite" aria-atomic="true">
-          <a key={p.name} href={p.href}>
-            <b>{p.name}</b> {p.story}
-            <ArrowUpRight size={15} />
-          </a>
-        </div>
         <button aria-label="Next place" onClick={() => change(1)}>
           <ChevronRight size={19} />
         </button>
+        <div className="placeStories" aria-live="polite" aria-atomic="true">
+          {places.map(({ name, story, link, href }, i) => (
+            <div className="placeStory" key={name} aria-hidden={i !== selected}>
+              <b>{name}</b>
+              <p>{story}</p>
+              <a href={href}>
+                {link} <ArrowUpRight size={15} aria-hidden />
+              </a>
+            </div>
+          ))}
+        </div>
       </figcaption>
     </figure>
   );

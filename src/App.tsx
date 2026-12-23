@@ -1,10 +1,10 @@
 import SiteHeader from './components/SiteHeader';
 import { useEffect } from 'react';
-import { ArrowDown, ArrowRight, ArrowUp, House } from 'lucide-react';
+import { ArrowDown, ArrowUp, House } from 'lucide-react';
 import ContactLinks from './components/ContactLinks';
 import About from './components/About';
 import Globe from './components/Globe';
-import Cache from './components/Cache';
+import Beyond from './components/Beyond';
 import { Work, WorkPreview } from './components/Work';
 import Projects from './components/Projects';
 import './App.css';
@@ -28,8 +28,8 @@ function Home() {
               <a className="primary" href="#experience">
                 Explore my career <ArrowDown size={18} />
               </a>
-              <a href="/playground/">
-                Side projects <ArrowRight size={17} />
+              <a href="#beyond">
+                Side projects <ArrowDown size={17} />
               </a>
             </div>
           </div>
@@ -37,12 +37,13 @@ function Home() {
         </section>
       </div>
       <WorkPreview />
-      <Cache />
+      <Beyond />
     </>
   );
 }
 
 const projectIDs = new Set([
+  'cache',
   'projects',
   'rate-limiter',
   'limiter-demo',
@@ -85,7 +86,7 @@ export default function App({ page = 'home' }: { page?: string }) {
         )}
       </main>
       <footer id="contact" tabIndex={-1} className="wrap">
-        <ContactLinks />
+        <ContactLinks invite={page === 'home'} />
         {page === 'home' ? (
           <a href="#main">
             Back to top <ArrowUp size={17} aria-hidden />

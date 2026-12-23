@@ -49,7 +49,7 @@ try {
   if (!html.includes(root)) throw new Error('Missing empty portfolio root in Vite output');
   const descriptions = {
     work: 'Explore Wasif Siddique’s work on payment allocation, per-user licensing, automated TV schedule repairs and Java data pipelines for 1,000+ stores.',
-    playground: 'Try a sliding-window rate limiter, compare two Java implementations and inspect a captured response from Wasif Siddique’s Go catalog API.',
+    playground: 'Try rate limiting and image caching, compare two Java implementations and inspect a captured response from Wasif Siddique’s Go catalog API.',
     about: 'Wasif Siddique on his path from aeronautics to software, mentoring students, volunteering at a local cat shelter and following the NBA.',
   };
   for (const page of ['home', 'work', 'playground', 'about']) {

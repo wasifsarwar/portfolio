@@ -1,0 +1,275 @@
+.beyond {
+  padding-block: clamp(3rem, 5vw, 4.75rem) clamp(3rem, 5vw, 5rem);
+}
+.beyondHeading {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem 2rem;
+  align-items: center;
+}
+.beyondHeading h2 {
+  font: 500 clamp(2.15rem, 3.65vw, 3.25rem)/1.05 var(--display);
+  letter-spacing: -0.035em;
+}
+.beyondHeading p {
+  max-width: 74ch;
+  line-height: 1.6;
+}
+.beyondHeading a {
+  grid-area: 1/2;
+  color: var(--accent);
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+.beyondHeading a:hover {
+  color: var(--hot);
+}
+footer .invitation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-right: auto;
+}
+footer .invitation h2 {
+  font: 500 2rem/1.1 var(--display);
+  color: var(--ink);
+}
+footer .invitation a {
+  color: var(--accent);
+}
+
+.picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(3rem, 7vw, 6.5rem);
+  margin-top: clamp(2rem, 3.3vw, 3.25rem);
+}
+.picks h3,
+.picks h3 a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+  font-weight: 550;
+  line-height: 1.25;
+}
+.picks h3 svg {
+  color: var(--accent);
+}
+.picks p {
+  line-height: 1.6;
+  margin-top: 0.4rem;
+  max-width: 43ch;
+}
+.ratePreview {
+  border-top: 1px solid var(--line);
+  padding-top: 1.2rem;
+}
+.slotMeter {
+  display: grid;
+  gap: 0.8rem;
+  margin-block: 1.75rem 1.9rem;
+}
+.slotMeter li {
+  display: grid;
+  grid-template-columns: 3.4rem 1fr 3.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+.slotTime {
+  text-align: right;
+  color: var(--hot);
+  font-variant-numeric: tabular-nums;
+}
+.inUse .slotTime {
+  font-family: var(--mono);
+  color: var(--ink);
+}
+.ticks {
+  height: 28px;
+  display: grid;
+  grid-template-columns: repeat(50, 1fr);
+  place-items: center;
+}
+.ticks i {
+  height: 62%;
+  width: min(4px, 50%);
+  border-radius: 1px;
+  background: #43454b;
+}
+.ticks i:nth-child(5n + 1) {
+  height: 98%;
+  background: #72747b;
+}
+.ticks i.lit {
+  background: var(--accent);
+}
+.ticks i.lit:nth-child(5n + 1) {
+  background: #ffb07e;
+}
+.tryRate {
+  display: flex;
+  gap: 1.55rem;
+  align-items: center;
+}
+.tryRate button {
+  font-weight: 500;
+  font-size: 0.91rem;
+}
+.tryRate .primary {
+  font-weight: 600;
+  min-height: 46px;
+  padding-inline: 1.2rem;
+}
+.tryRate button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.retryHint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.rateResult {
+  display: block;
+  font-size: var(--small);
+  line-height: 1.55;
+  margin-top: 0.8rem;
+  color: var(--text);
+}
+.otherPicks {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+.otherPicks > a {
+  border-top: 1px solid var(--line);
+  padding-block: 1.45rem;
+  display: grid;
+  grid-template-columns: 36% minmax(0, 1fr);
+  gap: clamp(1rem, 2.2vw, 2rem);
+  align-items: center;
+}
+.otherPicks img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.27;
+  object-fit: cover;
+  object-position: 50% 81%;
+  border-radius: 0.5rem;
+}
+.cacheThumb .cachePath {
+  padding: 0;
+}
+.cacheThumb .pathLabels {
+  display: none;
+}
+.cacheThumb .cachePath .wire {
+  stroke: var(--accent);
+  stroke-width: 4px;
+}
+.cacheThumb .cachePath::before {
+  inset: -2.2rem -1rem;
+}
+@media (max-width: 62rem) {
+  .picks {
+    gap: 2rem;
+  }
+  .otherPicks > a {
+    grid-template-columns: 33% 1fr;
+  }
+}
+@media (max-width: 52rem) {
+  .beyondHeading {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .beyondHeading a {
+    grid-area: auto;
+    justify-self: start;
+  }
+  .picks {
+    grid-template-columns: 1fr;
+    gap: 1.7rem;
+    margin-top: 1.4rem;
+  }
+  .picks p {
+    max-width: 49ch;
+  }
+  .otherPicks > a {
+    grid-template-columns: min(34%, 11rem) 1fr;
+    gap: 1.3rem;
+  }
+  .otherPicks img {
+    max-width: 11rem;
+  }
+  footer .invitation {
+    width: 100%;
+  }
+}
+@media (max-width: 35rem) {
+  .picks h3,
+  .picks h3 a {
+    font-size: 1.2rem;
+    gap: 0.3rem;
+  }
+  .picks p {
+    font-size: 0.96rem;
+  }
+  .slotMeter {
+    gap: 0.6rem;
+    margin-block: 1.3rem;
+  }
+  .slotMeter li {
+    grid-template-columns: 2.7rem 1fr 3.25rem;
+    gap: 0.45rem;
+    font-size: 0.83rem;
+  }
+  .tryRate {
+    gap: 1rem;
+  }
+  .rateResult {
+    min-height: 3.1em;
+  }
+  .otherPicks > a {
+    grid-template-columns: 29% 1fr;
+    gap: 1rem;
+  }
+  .cacheThumb .cachePath {
+    width: 110%;
+  }
+  .otherPicks img {
+    aspect-ratio: 0.86;
+  }
+  .beyond {
+    padding-bottom: 1rem;
+  }
+  footer .invitation {
+    column-gap: 1rem;
+  }
+  footer .invitation h2 {
+    font-size: 1.75rem;
+  }
+}
+
+@media (scripting: none) {
+  .ratePreview .tryHint,
+  .slotMeter,
+  .tryRate,
+  .rateResult {
+    display: none;
+  }
+  .ratePreview noscript {
+    line-height: 1.6;
+  }
+  .cacheThumb {
+    display: none;
+  }
+  .otherPicks > a:first-child {
+    display: block;
+  }
+}

@@ -78,9 +78,9 @@ async function checkCareer(page, engine) {
   const nextLink = engine === webkit && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
   assert.deepEqual(
     await page
-      .locator('#name, #experience, #cache, #contact')
+      .locator('#name, #experience, #beyond, #contact')
       .evaluateAll((els) => els.map((el) => el.id)),
-    ['name', 'experience', 'cache', 'contact'],
+    ['name', 'experience', 'beyond', 'contact'],
   );
   await page.getByRole('link', { name: 'Explore my career' }).click();
   await checkAnchor(page, '#experience');
@@ -184,7 +184,7 @@ try {
       });
       let requests = 0;
       page.on('request', (r) => {
-        if (r.url().endsWith('/projects/dhaka-dash.webp')) requests++;
+        if (r.resourceType() === 'fetch' && r.url().endsWith('/projects/dhaka-dash.webp')) requests++;
       });
       for (const route of ['/', '/work/', '/playground/', '/about/']) {
         const name = route.split('/')[1] || 'home';
@@ -273,15 +273,42 @@ try {
       await page.goto('/#about');
       await page.waitForURL(atPath('/about'));
       await page.goto('/');
-      await page.locator('figcaption a').click();
-      await page.waitForURL(atPath('/about'));
+      const story = page.locator('figcaption .placeStory:visible');
+      const next = page.getByLabel('Next place');
+      const previous = page.getByLabel('Previous place');
+      const arrowTop = () => next.evaluate((button) => button.getBoundingClientRect().top + scrollY);
+      const start = await arrowTop();
+      for (const [city, detail, href] of [
+        ['Dhaka', 'Bengali music', '/playground/#dhaka-dash'],
+        ['Seattle', 'Nordstrom', '/work/#nordstrom'],
+        ['Philadelphia', 'JPMorgan Chase', '/playground/#bengalis'],
+      ]) {
+        assert.equal(await story.locator('b').innerText(), city);
+        assert.ok((await story.locator('p').innerText()).includes(detail));
+        assert.equal(await story.locator('a').getAttribute('href'), href);
+        assert.ok(Math.abs((await arrowTop()) - start) < 1, 'Globe controls shifted');
+        await next.press('Enter');
+      }
+      assert.equal(await story.locator('b').innerText(), 'Dhaka');
+      await previous.click();
+      assert.equal(await story.locator('b').innerText(), 'Philadelphia');
+      await previous.click();
+      await story.locator('a').click();
+      await page.waitForURL(atPath('/work'));
+      await checkAnchor(page, '#nordstrom');
       await page.goto('/');
-      await page.getByLabel('Next place').press('Enter');
-      await page.locator('figcaption b').getByText('Philadelphia').waitFor();
-      await page.getByLabel('Next place').click();
-      await page.locator('figcaption b').getByText('Dhaka').waitFor();
       await checkCareer(page, engine);
-      await page.goto('/#cache');
+      await page.getByRole('link', { name: 'Side projects' }).click();
+      await checkAnchor(page, '#beyond');
+      const beyond = page.locator('#beyond');
+      const send = beyond.getByRole('button', { name: 'Send request' });
+      for (let i = 0; i < 4; i++) await send.press('Enter');
+      await beyond.getByText(/Request 4 blocked/).waitFor();
+      assert.equal(await beyond.locator('.inUse').count(), 3);
+      await beyond.getByRole('button', { name: 'Reset' }).click();
+      assert.equal(await beyond.locator('.inUse').count(), 0);
+      await beyond.getByRole('link', { name: /Image caching/ }).click();
+      await page.waitForURL('**/playground/#cache');
       await checkAnchor(page, '#cache');
       const before = requests;
       const cache = page.locator('#cache');
@@ -340,14 +367,15 @@ try {
         await touch.locator('#contactLinks').waitFor({ state: 'hidden' });
         const globe = touch.locator('canvas');
         const before = await globe.screenshot();
-        await touch.getByLabel('Next place').tap();
+        await touch.getByLabel('Previous place').tap();
         await touch.locator('figcaption b').getByText('Philadelphia').waitFor();
         await touch.waitForTimeout(1250);
         assert.notDeepEqual(before, await globe.screenshot());
-        await touch.locator('figcaption a').tap();
+        await touch.locator('figcaption').getByRole('link', { name: 'Bengalis of Philadelphia' }).tap();
         await touch.waitForURL('**/playground/#bengalis');
         await checkTouchCareer(touch);
         await touch.goto('/#cache');
+        await touch.waitForURL('**/playground/#cache');
         const demo = touch.locator('#cache');
         await demo.getByRole('button', { name: 'Bengalis of Philadelphia' }).tap();
         await demo.getByText('Request image').tap();
@@ -366,7 +394,7 @@ try {
         await touch.close();
       }
       await page.goto('/');
-      await page.locator('#cache').waitFor();
+      await page.locator('#beyond').waitFor();
       await checkFooter(page, '/');
       for (const section of ['work', 'playground', 'about']) {
         await followNav(page, '/' + section + '/');
@@ -396,6 +424,10 @@ try {
         await checkFooter(noJS, route);
         if (route === '/') {
           await checkContact(noJS);
+          assert.equal(await noJS.locator('.tryRate').isVisible(), false);
+          for (const project of ['rate-limiter', 'cache', 'dhaka-dash']) {
+            assert.ok(await noJS.locator('#beyond a[href="/playground/#' + project + '"]').isVisible());
+          }
           const links = noJS.locator('#experience a[href^="/work/#"]');
           assert.equal(await links.count(), jobs.length);
           await links.filter({ hasText: 'Nike' }).click();

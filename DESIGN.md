@@ -2,7 +2,7 @@
 
 ## First impression
 
-The name, backend specialty, Go and Java, current payments role and one attributable achievement come first. The illustrated Earth relates Seattle, Philadelphia and Dhaka to education and personal work. Keep these links specific. A connection or orbit must never imply a route that Wasif traveled.
+The name, backend specialty, Go and Java, current payments role and one attributable achievement come first. The globe tells three first-person stories in order, from growing up in Dhaka to choosing software in Seattle and making a home in Philadelphia. Give each story a separate link to the related project or role. A connection or orbit must never imply a route that Wasif traveled.
 
 ## Visual system
 
@@ -14,4 +14,4 @@ Moving between places rotates the geographic projection. The arrow buttons work 
 
 Keep the header in view and leave clearance for linked headings. Use the same navigation on every page. Keep the timeline and demo in the homepage story. Leave Contact and Résumé visible beside the menu on phones. Contact reveals the three footer links just below the header without moving the reader. The timeline moves from the 2018 internship to the current role. The five evenly spaced dots mark changes of employer, independent of tenure. Moving the dot changes one short story. Each row expands beneath its title to show the dates and contributions. Change the plus to a minus when open. Keep the scrubber in place and let readers open multiple roles for comparison. Align details with the employer on desktop and use the full row width on phones.
 
-Each expanded role links to the matching entry on Work. The image cache follows the career timeline as an independent demo using project thumbnails. Real results animate along a path from the browser through the cache and, on misses, to the site. Include the precise outcome in text. Never use a made-up speedup or employer data. Keep the current public PDF separate from private application files.
+Each expanded role links to the matching entry on Work. Beyond work follows the career timeline. It pairs a working rate limiter with the image cache diagram and a frame from Dhaka Dash. Link each project to Playground, where the full cache demo uses project thumbnails. Real results animate along a path from the browser through the cache and, on misses, to the site. Include the precise outcome in text. Never use a made-up speedup or employer data. Keep the current public PDF separate from private application files.

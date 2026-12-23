@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowUpRight, Github, ChevronDown } from 'lucide-react';
 import { github } from '../profile';
+import Cache from './Cache';
 import LimiterDemo from './LimiterDemo';
 import './Projects.css';
 
@@ -125,6 +126,7 @@ export default function Projects() {
         </div>
       </article>
 
+      <Cache />
       <div className="projects-heading backend-heading" id="backend" tabIndex={-1}>
         <h2>More backend projects</h2>
         <a href={github + '?tab=repositories'}>

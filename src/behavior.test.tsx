@@ -1,7 +1,8 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { active } from './components/LimiterDemo';
+import Beyond from './components/Beyond';
+import LimiterDemo from './components/LimiterDemo';
 import Cache from './components/Cache';
 import Projects from './components/Projects';
 import { Work, WorkPreview } from './components/Work';
@@ -9,12 +10,54 @@ import { Work, WorkPreview } from './components/Work';
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 describe('request window', () => {
-  it('drops an accepted request at exactly 10 seconds', () => {
-    expect(active([0, 3, 4000], 10000)).toEqual([3, 4000]);
+  it.each([
+    ['homepage', Beyond, 'blocked'],
+    ['playground', LimiterDemo, 'declined'],
+  ] as const)('reopens the first slot after exactly ten seconds on %s', (_, Demo, rejected) => {
+    vi.useFakeTimers();
+    render(<Demo />);
+    const button = screen.getByRole('button', { name: 'Send request' });
+    const send = () => fireEvent.click(button);
+    const status = screen.getByRole('status');
+    send();
+    act(() => vi.advanceTimersByTime(3000));
+    send();
+    send();
+    act(() => vi.advanceTimersByTime(6999));
+    send();
+    expect(status).toHaveTextContent('Request 4 ' + rejected);
+    act(() => vi.advanceTimersByTime(1));
+    send();
+    expect(status).toHaveTextContent('Request 5 accepted');
+    send();
+    expect(status).toHaveTextContent('Request 6 ' + rejected);
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    send();
+    expect(status).toHaveTextContent('Request 1 accepted');
+  });
+
+  it('keeps the later countdowns in place and stops ticking once all slots are open', () => {
+    vi.useFakeTimers();
+    const { container } = render(<Beyond />);
+    const send = screen.getByRole('button', { name: 'Send request' });
+    fireEvent.click(send);
+    act(() => vi.advanceTimersByTime(2000));
+    fireEvent.click(send);
+    fireEvent.click(send);
+    fireEvent.click(send);
+    act(() => vi.advanceTimersByTime(8000));
+    expect(screen.getByRole('status')).toHaveTextContent('A slot is open');
+    const slots = Array.from(container.querySelectorAll('.slotTime'), (el) => el.textContent);
+    expect(slots).toEqual(['Open', '2.0s', '2.0s']);
+    act(() => vi.advanceTimersByTime(2000));
+    expect(screen.getByRole('status')).toHaveTextContent('All three slots are open again');
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
+
 it('shows the selected backend projects with links to their source', () => {
   const { container } = render(<Projects />);
   const entries = container.querySelectorAll('#backend ~ article');

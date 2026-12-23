@@ -37,7 +37,10 @@ jobs:
           test ! -e build/v6
           test -s build/sitemap.xml
           test -s build/projects/mindpulse.mp4
-          grep -q 'id="cache"' build/index.html
+          test -s build/projects/dhaka-run.png
+          grep -q 'id="beyond"' build/index.html
+          grep -q 'href="/playground/#cache"' build/index.html
+          grep -q 'id="cache"' build/playground/index.html
           grep -q 'id="rate-limiter"' build/playground/index.html
           test -s build/resume/Wasif_Sarwar_Siddique_Resume.pdf
           test -s build/manifest.json

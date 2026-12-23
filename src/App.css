@@ -60,8 +60,7 @@ strong {
 .sectionTop,
 .actions,
 footer,
-.workgrid li > div,
-figcaption {
+.workgrid li > div {
   display: flex;
   align-items: center;
 }
@@ -170,7 +169,8 @@ h1 {
   position: relative;
 }
 .planet canvas {
-  width: 100%;
+  width: min(100%, 33rem);
+  margin-inline: auto;
   height: auto;
   aspect-ratio: 640/540;
   display: block;
@@ -180,42 +180,69 @@ h1 {
 .planet canvas:active {
   cursor: grabbing;
 }
-figcaption {
-  justify-content: center;
-  gap: 0.5rem;
+.planet figcaption {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: start;
   position: relative;
+  max-width: 31rem;
   margin: -0.5rem auto 0;
+  text-align: center;
 }
-figcaption button {
+.planet button {
+  grid-area: 1 / 1;
+  z-index: 1;
   border: 1px solid #464850;
   border-radius: 50%;
   width: 44px;
   justify-content: center;
   color: var(--text);
-  flex: none;
 }
-figcaption button:hover {
+.planet button:last-of-type {
+  grid-column: 3;
+}
+.planet button:hover {
   border-color: var(--accent);
   color: var(--accent);
 }
-figcaption div {
-  width: min(77%, 24rem);
-  text-align: center;
+.placeStories {
+  grid-area: 1 / 1 / 2 / -1;
+  display: grid;
 }
-figcaption a {
-  font-size: var(--small);
-  color: var(--text);
+/* The longest story reserves the space so the globe and arrows stay put. */
+.placeStory {
+  grid-area: 1 / 1;
+}
+.placeStory[aria-hidden="true"] {
+  visibility: hidden;
+}
+.placeStory b {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-inline: 3.25rem;
+  min-height: 44px;
+  font: 500 clamp(1.375rem, 7vw, 1.65rem)/1.1 var(--display);
+  letter-spacing: -0.025em;
+}
+.placeStory b::before,
+.placeStory b::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.placeStory p {
+  margin: 0.45rem auto 0;
   line-height: 1.5;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0 0.4rem;
 }
-figcaption b {
-  font-weight: 550;
-  color: var(--ink);
-}
-figcaption svg.lucide-arrow-up-right {
+.placeStory a {
+  font-size: var(--small);
+  gap: 0.35rem;
   color: var(--accent);
+}
+.placeStory a:hover {
+  color: var(--hot);
 }
 footer,
 .workgrid {
@@ -312,19 +339,6 @@ footer a:hover {
 @media (max-width: 65rem) {
   .planet {
     margin: 0 -4% 0 0;
-  }
-  figcaption a {
-    display: block;
-    padding: 0.35rem 0;
-    font-size: var(--small);
-    text-wrap: balance;
-  }
-  figcaption a b {
-    display: block;
-  }
-  figcaption a svg {
-    vertical-align: middle;
-    margin-left: 0.15rem;
   }
   .actions {
     gap: 1rem;
@@ -461,8 +475,8 @@ footer a:hover {
   .tradeoff summary svg {
     transition: transform 0.22s var(--ease-out);
   }
-  figcaption a {
-    animation: arrive 0.48s var(--ease-out);
+  .placeStory[aria-hidden="false"] {
+    animation: arrive 0.4s var(--ease-out);
   }
 }
 @media (scripting: none) {
