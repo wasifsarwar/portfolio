@@ -13,37 +13,28 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: v6
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version-file: v6/.nvmrc
+          node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: v6/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci --ignore-scripts --no-audit
       - run: npm audit --audit-level=high
       - run: npm test
       - run: npm run build
       - name: Verify production assets
         run: |
-          test -s build/index.html
-          test -s build/work/index.html
-          test -s build/playground/index.html
-          test -s build/about/index.html
           for page in index work/index about/index playground/index; do
-            test -s "build/v6/$page.html"
-            grep -q 'href="/v6/work/"' "build/v6/$page.html"
+            test -s "build/$page.html"
+            grep -q 'href="/work/"' "build/$page.html"
+            if grep -Eq '(href|src)="/v[56](/|")' "build/$page.html"; then exit 1; fi
           done
-          grep -q 'id="cache"' build/v6/index.html
-          grep -q 'id="rate-limiter"' build/v5/index.html
-          grep -q 'src="/v5/assets/' build/v5/index.html
-          test -s build/v5/projects/mindpulse.mp4
-          test -s build/v5/resume/Wasif_Sarwar_Siddique_Resume.pdf
+          test ! -e build/v5
+          test ! -e build/v6
           test -s build/sitemap.xml
           test -s build/projects/mindpulse.mp4
           grep -q 'id="cache"' build/index.html

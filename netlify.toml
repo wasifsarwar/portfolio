@@ -1,6 +1,27 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
 [build]
-  base = "v6"
+  base = "."
   command = "npm run build"
   publish = "build"
+
+# Preserve bookmarked pages and assets without publishing duplicate sites.
+[[redirects]]
+  from = "/v6"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/v6/*"
+  to = "/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/v5"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/v5/*"
+  to = "/:splat"
+  status = 301

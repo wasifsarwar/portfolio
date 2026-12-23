@@ -1,219 +1,419 @@
-import { mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
-import axe from 'axe-core';
-import { chromium } from 'playwright';
-
+import { chromium, webkit, firefox } from 'playwright';
 import { preview } from 'vite';
-
-const server = process.env.AUDIT_URL ? null : await preview({
-  preview: { host: '127.0.0.1', port: 0, strictPort: false },
-});
+import { mkdir, stat } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import axe from 'axe-core';
+const server = process.env.AUDIT_URL
+  ? null
+  : await preview({ preview: { host: '127.0.0.1', port: 0, strictPort: false } });
 const url = process.env.AUDIT_URL || server.resolvedUrls.local[0];
-const screenshots = process.env.SCREENSHOT_DIR;
-if (screenshots) await mkdir(screenshots, { recursive: true });
-const browser = await chromium.launch();
+await mkdir('review', { recursive: true });
+const failures = [];
+// Netlify can serve /about without the trailing slash used by the local preview.
+const atPath = (path) => (url) => url.pathname === path || url.pathname === path + '/';
 
-async function checkLimiter(page, width) {
-  const demo = page.locator('#limiter-demo');
-  const button = name => demo.getByRole('button', { name, exact: true });
-  const status = pattern => demo.getByRole('status').filter({ hasText: pattern }).waitFor();
-  await status(/declined/i);
-  const primary = await button('Advance to 11s').elementHandle();
-  for (const [action, result] of [
-    ['Advance to 11s', /expired/i], ['Retry request', /accepted/i], ['Replay', /declined/i],
-    ['Advance to 11s', /expired/i], ['Reset', /declined/i],
-  ]) {
-    const control = button(action);
-    const isPrimary = await control.evaluate((el, first) => el === first, primary);
-    if (action === 'Reset' ? isPrimary : !isPrimary)
-      throw new Error('Unexpected limiter button for ' + action);
-    if (width === 390) await control.tap();
-    else await control.press('Enter');
-    await status(result);
-    if (action === 'Reset' && !await primary.evaluate(el => el === document.activeElement))
-      throw new Error('Reset did not return focus to the advance button');
-    if (screenshots && (width === 390 || width === 1440) && action === 'Retry request')
-      await demo.screenshot({ path: join(screenshots, width + '-retry.png') });
+async function followNav(page, href) {
+  const link = page.locator('nav a[href="' + href + '"]');
+  if (!(await link.isVisible())) await page.getByRole('button', { name: 'Site menu' }).click();
+  await link.click();
+}
+
+async function checkFooter(page, route) {
+  const onHome = route === '/';
+  const link = page.locator('footer').getByRole('link', {
+    name: onHome ? 'Back to top' : 'Home',
+    exact: true,
+  });
+  assert.equal(await link.getAttribute('href'), onHome ? '#main' : '/');
+  await link.scrollIntoViewIfNeeded();
+  if (onHome) assert.ok(await page.evaluate(() => scrollY > 0));
+  await link.click();
+  await page.waitForURL((u) => u.pathname === '/' && u.hash === (onHome ? '#main' : ''));
+  await page.locator('#name').waitFor();
+  if (onHome) await page.locator('#main:focus').waitFor();
+  assert.equal(await page.evaluate(() => scrollY), 0, 'Footer destination from ' + route);
+}
+
+async function checkContact(page) {
+  const button = page.getByRole('button', { name: 'Contact', exact: true });
+  const panel = page.getByRole('group', { name: 'Contact Wasif' });
+  const before = await page.evaluate(() => [location.href, scrollY]);
+  await button.click();
+  await panel.waitFor();
+  const links = await panel.locator('a').evaluateAll((items) => items.map((item) => item.href));
+  assert.deepEqual(links, [
+    'mailto:wasif.sarwar9@gmail.com',
+    'https://github.com/wasifsarwar',
+    'https://www.linkedin.com/in/wasifsiddique/',
+  ]);
+  assert.deepEqual(await page.evaluate(() => [location.href, scrollY]), before);
+  const bounds = await panel.boundingBox();
+  const { width, height } = page.viewportSize();
+  assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width && bounds.y + bounds.height <= height);
+  await page.keyboard.press('Escape');
+  await panel.waitFor({ state: 'hidden' });
+}
+
+async function checkAnchor(page, hash) {
+  await page.waitForURL((url) => url.hash === hash);
+  const header = await page.locator('header').boundingBox();
+  const heading = await page.locator(hash + ' h2').first().boundingBox();
+  assert.ok(Math.abs(header.y) < 1, 'Navigation scrolled away at ' + hash);
+  assert.ok(
+    heading.y >= header.height - 1 && heading.y < page.viewportSize().height,
+    'Heading obscured at ' + hash,
+  );
+}
+
+const jobs = [
+  ['Nordstrom', 'nordstrom', /automated profile creation/],
+  ['Nike', 'nike', /50M\+ transactions/],
+  ['DIRECTV', 'directv', /TV scheduling conflicts/],
+  ['Axon', 'axon', /6,000\+ new licenses/],
+  ['JPMorgan Chase', 'jpmorgan', /over a million payments a day/],
+];
+
+async function checkCareer(page, engine) {
+  // WebKit on macOS uses Option+Tab to include links in keyboard navigation.
+  const nextLink = engine === webkit && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+  assert.deepEqual(
+    await page
+      .locator('#name, #experience, #cache, #contact')
+      .evaluateAll((els) => els.map((el) => el.id)),
+    ['name', 'experience', 'cache', 'contact'],
+  );
+  await page.getByRole('link', { name: 'Explore my career' }).click();
+  await checkAnchor(page, '#experience');
+  const career = page.locator('#experience');
+  const entries = career.locator('button.jobRow');
+  const slider = career.getByRole('slider', { name: 'Career milestones' });
+  const dots = career.locator('.stop');
+  await slider.waitFor();
+  assert.equal(await entries.count(), jobs.length);
+  assert.deepEqual(await dots.allInnerTexts(), ['2018', '2020', '2021', '2022', 'Present']);
+  for (const [company] of jobs) {
+    const entry = entries.filter({ hasText: company });
+    const title = company === 'Nordstrom' ? 'Software Engineering Intern' : 'Software Engineer';
+    assert.ok(await entry.isVisible(), 'Missing ' + company);
+    assert.ok((await entry.innerText()).includes(title), 'Missing title at ' + company);
+  }
+  for (const [index, [company, id, description]] of jobs.entries()) {
+    await slider.press(index === 0 ? 'Home' : 'ArrowRight');
+    assert.equal(await slider.inputValue(), String(index));
+    assert.ok((await slider.getAttribute('aria-valuetext')).includes(company));
+    assert.match(await dots.nth(index).getAttribute('class'), /active/);
+    assert.equal(await entries.nth(index).getAttribute('aria-current'), 'true');
+    const entry = entries.nth(index);
+    assert.equal(await entry.getAttribute('aria-expanded'), 'false');
+    const trigger = index === 0 ? slider : entry;
+    await trigger.press(index === 1 ? 'Space' : 'Enter');
+    const panel = career.locator('#' + (await entry.getAttribute('aria-controls')));
+    await panel.waitFor();
+    assert.equal(await page.getByRole('dialog').count(), 0);
+    assert.equal(await entry.getAttribute('aria-expanded'), 'true');
+    assert.match(await panel.innerText(), description);
+    assert.doesNotMatch(await panel.innerText(), /cach(e|ing)/i);
+    assert.ok(await entry.evaluate((el) => document.activeElement === el), company);
+    assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth), company);
+    const details = panel.getByRole('link', { name: /Full role details/ });
+    assert.equal(await details.getAttribute('href'), '/work/#' + id);
+    await page.keyboard.press(nextLink);
+    assert.ok(await details.evaluate((el) => document.activeElement === el), company);
+    await page.keyboard.press('Escape');
+    await panel.waitFor({ state: 'hidden' });
+    assert.ok(await entry.evaluate((el) => document.activeElement === el), company);
   }
 }
 
-async function checkMindPulse(page, width) {
-  const video = page.locator('#mindpulse video');
-  await video.scrollIntoViewIfNeeded();
-  await page.locator('#mindpulse video[poster]').waitFor();
-  const supported = await video.evaluate(async el => {
-    const track = el.querySelector('track[kind="captions"], track[kind="subtitles"]');
-    const source = el.src || el.querySelector('source')?.src;
-    for (const asset of [source, el.poster, track?.src]) {
-      if (!asset || new URL(asset).origin !== location.origin)
-        throw new Error('Missing or nonlocal MindPulse media: ' + asset);
-    }
-    const poster = new Image();
-    poster.src = el.poster;
-    await poster.decode();
-    const captions = await fetch(track.src);
-    if (!captions.ok || !/^WEBVTT\b[\s\S]*-->/.test(await captions.text()))
-      throw new Error('Missing MindPulse caption cues');
-    const clip = await fetch(source, { method: 'HEAD' });
-    if (!clip.ok || !clip.headers.get('content-type')?.startsWith('video/'))
-      throw new Error('Missing MindPulse video');
-    return !!el.canPlayType('video/mp4; codecs="avc1.42E01E"');
-  });
-  if (!supported) {
-    console.log(`${width}px: MindPulse assets verified, H.264 playback unsupported`);
-    return;
+// Exercise the browser's native range gesture, including thumb movement on a phone.
+async function checkTouchCareer(page) {
+  await page.goto('/#experience');
+  await page.waitForFunction(() => document.fonts.status === 'loaded');
+  await page.locator('#experience button.jobRow').first().waitFor();
+  const slider = page.locator('#experience input[type="range"]');
+  await slider.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const { x, y, width, height } = await slider.boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  const point = (fraction) => ({ x: x + width * fraction, y: y + height / 2 });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(0.97)] });
+  for (const fraction of [0.75, 0.5, 0.25, 0.03]) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(fraction)] });
   }
-  await video.evaluate(async el => {
-    el.muted = true;
-    await Promise.race([el.play(), new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('Playback failed to start')), 4000))]);
-  });
-  await page.waitForFunction(() => {
-    const el = document.querySelector('#mindpulse video');
-    return !el.paused && el.videoWidth > 0 && el.currentTime > 0;
-  });
-  await video.evaluate(el => el.pause());
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await cdp.detach();
+  assert.equal(await slider.inputValue(), '0');
+  const row = page.getByRole('button', { name: /Nordstrom/ });
+  const link = page.getByRole('link', { name: /Full role details at Nordstrom/ });
+  await row.locator('svg').tap();
+  await link.waitFor();
+  assert.equal(await link.getAttribute('href'), '/work/#nordstrom');
+  await row.locator('svg').tap();
+  await link.waitFor({ state: 'hidden' });
 }
 
-async function checkWidth(width, height) {
-  const page = await browser.newPage({
-    viewport: { width, height }, hasTouch: width <= 768, reducedMotion: 'reduce',
-  });
-  page.setDefaultTimeout(4000);
-  const errors = new Set();
-  page.on('pageerror', error => errors.add(error.message));
-  page.on('console', msg => { if (msg.type() === 'error') errors.add(msg.text()); });
-
-  async function checkAnchor(id) {
-    await page.waitForURL(u => u.hash === '#' + id);
-    if (['experience', 'projects'].includes(id)) {
-      await page.locator('nav a[href="#' + id + '"][aria-current="location"]').waitFor({ state: 'attached' });
-    }
-    const heading = page.locator('#' + id + ' :is(h2, h3)').first();
-    await heading.waitFor();
-    await page.evaluate(() => document.fonts.ready);
-    const { top, bottom, header } = await heading.evaluate(el => {
-      const { top, bottom } = el.getBoundingClientRect();
-      const sticky = [...document.querySelectorAll('header, nav')].filter(node =>
-        ['fixed', 'sticky'].includes(getComputedStyle(node).position));
-      return { top, bottom, header: Math.max(0, ...sticky.map(n => n.getBoundingClientRect().bottom)) };
-    });
-    if (top < header - 1 || bottom > height)
-      errors.add(`#${id} heading at ${top}–${bottom}, visible range ${header}–${height}`);
-  }
-
-  try {
-    await page.goto(url);
-    const experience = page.getByRole('link', { name: /view experience/i });
-    await experience.waitFor();
-    await page.evaluate(() => document.fonts.ready);
-    if (screenshots) await page.screenshot({ path: join(screenshots, width + '-hero.png') });
-    for (const image of await page.locator('main img').all()) {
-      await image.scrollIntoViewIfNeeded();
-      const failed = await image.evaluate(async img => {
-        const source = img.currentSrc || img.src || img.alt;
-        try { await img.decode(); } catch { return source; }
-        return img.complete && img.naturalWidth > 0 ? null : source;
-      });
-      if (failed !== null) errors.add('Image failed to load: ' + failed);
-    }
-    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    if (screenshots) await page.screenshot({ path: join(screenshots, width + '.png'), fullPage: true });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    if (overflow > 0) errors.add(`${overflow}px horizontal overflow`);
-    const small = await page.locator('button:visible, a[href]:visible').evaluateAll(nodes =>
-      nodes.flatMap(el => {
-        const { width, height, bottom, right } = el.getBoundingClientRect();
-        if (bottom <= 0 || right <= 0 || Math.min(width, height) >= 44) return [];
-        return [`${el.ariaLabel || el.innerText.trim()} (${Math.round(width)}×${Math.round(height)})`];
-      }));
-    await page.addScriptTag({ content: axe.source });
-    const findings = await page.evaluate(async () => (await window.axe.run()).violations.map(v =>
-      [v.id, v.impact, v.nodes.map(n => [n.target, n.failureSummary])]));
-    for (const finding of findings) errors.add('axe ' + JSON.stringify(finding));
-    console.log(`${width}px: overflow ${overflow}px, axe ${findings.length}, under 44px (info):`, small);
-
-    if (width === 1440) {
-      const pdf = await page.request.get(new URL(await page.locator('.resume').getAttribute('href'), url).href);
-      if (!pdf.ok() || !(await pdf.body()).toString('ascii', 0, 5).startsWith('%PDF-'))
-        errors.add('Missing résumé PDF');
-      await page.keyboard.press('Tab');
-      await page.keyboard.press('Enter');
-      if (!await page.locator('main').evaluate(el => el === document.activeElement))
-        errors.add('Skip link failed to move focus');
-      if (screenshots) {
-        await page.getByRole('link', { name: 'Projects', exact: true }).click();
-        await checkAnchor('projects');
-        await page.screenshot({ path: join(screenshots, width + '-projects.png') });
-      }
-      await page.goto(url);
-    }
-    if (width === 390) {
-      const menu = page.getByRole('button', { name: 'Toggle menu' });
-      await menu.press('Enter');
-      const projects = page.getByRole('link', { name: 'Projects', exact: true });
-      await projects.waitFor();
-      const menuRules = await page.evaluate(async () => (await window.axe.run()).violations.map(v => v.id));
-      if (menuRules.length) errors.add('Open menu: ' + menuRules.join(', '));
-      await projects.focus();
-      await page.keyboard.press('Escape');
-      if (!await menu.evaluate(el => el === document.activeElement && el.ariaExpanded === 'false'))
-        errors.add('Escape did not close the menu and return focus');
-      await menu.tap();
-      await projects.tap();
-      await checkAnchor('projects');
-      if (await menu.getAttribute('aria-expanded') !== 'false') errors.add('Menu stayed open');
-      if (screenshots) await page.screenshot({ path: join(screenshots, width + '-projects.png') });
-      await page.goto(url);
-    }
-    await page.getByRole('link', { name: 'Explore my projects' }).click();
-    await checkAnchor('projects');
-    for (const image of await page.locator('.gallery img').all()) {
-      await image.scrollIntoViewIfNeeded();
-      const clickable = await image.evaluate(img => {
-        const { x, y, width, height } = img.getBoundingClientRect();
-        const hit = document.elementFromPoint(x + width / 2, y + height / 2);
-        return hit?.closest('a') === img.closest('article').querySelector('.launch');
-      });
-      if (!clickable) errors.add('Preview link missed: ' + await image.getAttribute('src'));
-    }
-    await page.getByRole('link', { name: 'More backend work' }).click();
-    await checkAnchor('backend');
-    await checkLimiter(page, width);
-    await page.locator('#gocart details summary').click();
-    await page.locator('#gocart details[open]').filter({ hasText: /GET\s+\/products\b/ }).waitFor();
-    if (screenshots && (width === 390 || width === 1440))
-      await page.locator('#gocart details').screenshot({ path: join(screenshots, width + '-response.png') });
-    await page.locator('#mindpulse summary').press('Enter');
-    await page.locator('#mindpulse details[open] p').waitFor();
-    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
-      errors.add('Expanded project details caused horizontal overflow');
-    if (width === 390 || width === 1440) await checkMindPulse(page, width);
-    await experience.click();
-    await checkAnchor('experience');
-    if (width === 1024) {
-      await page.getByRole('link', { name: 'Projects', exact: true }).click();
-      await checkAnchor('projects');
-      await page.goBack();
-      await checkAnchor('experience');
-    }
-    await page.reload();
-    await checkAnchor('experience');
-  } catch (error) {
-    errors.add(error.message);
-  } finally {
-    await page.close();
-  }
-  if (errors.size) {
-    console.error(`${width}px failed:`, [...errors]);
-    process.exitCode = 1;
-  } else console.log(`${width}px passed`);
+async function checkAccessibility(page, name, width) {
+  const violations = await page.evaluate(async () =>
+    (await window.axe.run()).violations.map((v) => [
+      v.id,
+      ...v.nodes.slice(0, 3).map((n) => n.target),
+    ]),
+  );
+  if (violations.length) failures.push([name, width, violations]);
 }
 
+// Finish lazy image requests before navigating away, and fail on undecodable artwork.
+async function checkImages(page) {
+  await page.evaluate(async () => {
+    await Promise.all(
+      [...document.images].map((img) => {
+        img.loading = 'eager';
+        return img.decode();
+      }),
+    );
+  });
+}
 try {
-  for (const [w, h] of [[320, 568], [390, 700], [768, 1024], [1024, 768], [1440, 900]])
-    await checkWidth(w, h);
+  for (const engine of [chromium, webkit, firefox]) {
+    const browser = await engine.launch();
+    try {
+      const page = await browser.newPage({ baseURL: url, reducedMotion: 'reduce' });
+      page.setDefaultTimeout(4500);
+      page.on('pageerror', (e) => failures.push(e.message));
+      page.on('console', (m) => {
+        if (m.type() === 'error') failures.push(m.text().slice(0, 175));
+      });
+      let requests = 0;
+      page.on('request', (r) => {
+        if (r.url().endsWith('/projects/dhaka-dash.webp')) requests++;
+      });
+      for (const route of ['/', '/work/', '/playground/', '/about/']) {
+        const name = route.split('/')[1] || 'home';
+        for (const width of engine === chromium ? [1440, 390, 320, 768, 840, 1024] : [1280, 375]) {
+          await page.setViewportSize({ width, height: width > 1000 ? 900 : 844 });
+          await page.goto(route);
+          await checkImages(page);
+          await page.evaluate(async () => {
+            await document.fonts.ready;
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          });
+          assert.equal(await page.locator('h1').count(), 1);
+          assert.deepEqual(
+            await page.locator('#siteLinks a, .contactToggle, .siteResume').evaluateAll((links) =>
+              links.map((link) => link.textContent.trim()),
+            ),
+            ['Work', 'Playground', 'About', 'Contact', 'Résumé'],
+            'Primary navigation must stay consistent across pages',
+          );
+          await checkContact(page);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - innerWidth,
+          );
+          if (overflow > 0) failures.push([name, width, overflow]);
+          if (engine === chromium && [1440, 390, 840].includes(width)) {
+            // Keep the previous keyboard interaction out of the page preview.
+            await page.evaluate(() => document.activeElement.blur());
+            if (name === 'playground') {
+              await page.locator('#mindpulse').scrollIntoViewIfNeeded();
+              await page.waitForFunction(() => !!document.querySelector('video')?.poster);
+              await page.evaluate(async () => {
+                const poster = new Image();
+                poster.src = document.querySelector('video').poster;
+                await poster.decode();
+                window.scrollTo(0, 0);
+              });
+            }
+            await page.screenshot({ path: 'review/' + name + width + '.png', fullPage: true });
+            await page.evaluate(axe.source);
+            await checkAccessibility(page, name, width);
+            if (name === 'home') {
+              await page.locator('#experience').evaluate((el) => el.scrollIntoView());
+              const row = page.getByRole('button', { name: /Axon/ });
+              const timeline = page.locator('.milestones');
+              const offset = () => timeline.evaluate((el) => el.getBoundingClientRect().top + scrollY);
+              const top = await offset();
+              await row.click();
+              await page.locator('#career-axon').waitFor();
+              // Wait for the row to scroll into view and the sticky header to settle.
+              await page.waitForFunction(() => {
+                const job = document.getElementById('career-axon').closest('li').getBoundingClientRect();
+                const header = document.querySelector('header').getBoundingClientRect();
+                return job.top >= header.bottom && job.bottom <= innerHeight && header.top === 0;
+              });
+              await page.evaluate(
+                () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+              );
+              assert.ok(Math.abs((await offset()) - top) < 1, 'Career scrubber shifted');
+              await page.screenshot({ path: 'review/career' + width + '.png' });
+              await checkAccessibility(page, 'expanded career', width);
+              await row.click();
+              await page.locator('#career-axon').waitFor({ state: 'hidden' });
+            }
+          }
+          if ([1440, 390, 375].includes(width)) await checkFooter(page, route);
+          if (name === 'home' && width === 320) {
+            await page.getByRole('link', { name: 'Explore my career' }).click();
+            await checkAnchor(page, '#experience');
+            await page.getByRole('button', { name: /JPMorgan Chase/ }).click();
+            await page.getByRole('link', { name: 'Full role details' }).click();
+            await page.waitForURL(atPath('/work'));
+            await checkAnchor(page, '#jpmorgan');
+          }
+        }
+      }
+      await page.goto('/');
+      assert.equal(await page.locator('#about').count(), 0);
+      await followNav(page, '/about/');
+      await page.waitForURL(atPath('/about'));
+      assert.equal(await page.locator('nav [aria-current="page"]').textContent(), 'About');
+      assert.equal(await page.locator('canvas, #cache, #experience').count(), 0);
+      for (const path of ['/about', '/about.html']) {
+        await page.goto(path);
+        await page.getByRole('heading', { name: 'Hi, I’m Wasif.' }).waitFor();
+      }
+      await page.goto('/#about');
+      await page.waitForURL(atPath('/about'));
+      await page.goto('/');
+      await page.locator('figcaption a').click();
+      await page.waitForURL(atPath('/about'));
+      await page.goto('/');
+      await page.getByLabel('Next place').press('Enter');
+      await page.locator('figcaption b').getByText('Philadelphia').waitFor();
+      await page.getByLabel('Next place').click();
+      await page.locator('figcaption b').getByText('Dhaka').waitFor();
+      await checkCareer(page, engine);
+      await page.goto('/#cache');
+      await checkAnchor(page, '#cache');
+      const before = requests;
+      const cache = page.locator('#cache');
+      const bytes = (await stat('public/projects/dhaka-dash.webp')).size;
+      const kb = (bytes / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' KB';
+      const request = cache.getByRole('button', { name: 'Request image' });
+      await request.press('Enter');
+      await cache.getByText('Cache miss. Downloaded ' + kb).waitFor();
+      assert.equal(await cache.locator('button.primary:focus').count(), 1);
+      await page.keyboard.press('Enter');
+      await cache.getByText('Cache hit.', { exact: false }).waitFor();
+      await cache.getByText(kb + ' saved').waitFor();
+      await cache.getByText('Skipped', { exact: true }).waitFor();
+      assert.equal(requests - before, 1);
+      await cache.getByText('Clear cache').click();
+      await cache.getByText('Empty', { exact: true }).waitFor();
+      await cache.getByText('Request image').click();
+      await cache.getByText(/Cache miss/).waitFor();
+      assert.equal(requests - before, 2);
+      if (engine === chromium) {
+        await page.getByRole('button', { name: 'Sprout' }).click();
+        await cache.getByText('Request image').click();
+        await cache.getByText(/Cache miss/).waitFor();
+        await page.getByRole('button', { name: 'Dhaka Dash' }).click();
+        await cache.getByText('Request again').click();
+        await cache.getByText(/Cache hit/).waitFor();
+        assert.equal(requests - before, 2);
+        await cache.locator('summary').click();
+        await cache.getByText(/old copy/).waitFor();
+        await cache.locator('.samples a').click();
+        await page.waitForURL('**/playground/#dhaka-dash');
+        await page.goto('/#rate-limiter');
+        await page.waitForURL('**/playground/#rate-limiter');
+      }
+      await page.goto('/playground/');
+      await checkImages(page);
+      for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Send request' }).click();
+      await page.getByText('Request 4 declined').waitFor();
+      await page.getByText('Reset', { exact: true }).click();
+      await page.getByText('3 of 3 slots free.').waitFor();
+      if (engine === chromium) {
+        const touch = await browser.newPage({
+          baseURL: url,
+          viewport: { width: 390, height: 844 },
+          isMobile: true,
+          hasTouch: true,
+        });
+        await touch.goto('/');
+        await touch.waitForFunction(() => document.fonts.status === 'loaded');
+        await touch.locator('.siteToggle').tap();
+        await touch.locator('#siteLinks:popover-open').waitFor();
+        await touch.locator('.contactToggle').tap();
+        await touch.locator('#contactLinks:popover-open').waitFor();
+        assert.equal(await touch.locator('#siteLinks:popover-open').count(), 0);
+        await touch.touchscreen.tap(10, 300);
+        await touch.locator('#contactLinks').waitFor({ state: 'hidden' });
+        const globe = touch.locator('canvas');
+        const before = await globe.screenshot();
+        await touch.getByLabel('Next place').tap();
+        await touch.locator('figcaption b').getByText('Philadelphia').waitFor();
+        await touch.waitForTimeout(1250);
+        assert.notDeepEqual(before, await globe.screenshot());
+        await touch.locator('figcaption a').tap();
+        await touch.waitForURL('**/playground/#bengalis');
+        await checkTouchCareer(touch);
+        await touch.goto('/#cache');
+        const demo = touch.locator('#cache');
+        await demo.getByRole('button', { name: 'Bengalis of Philadelphia' }).tap();
+        await demo.getByText('Request image').tap();
+        await demo.getByText(/Cache miss/).waitFor();
+        await demo.getByText('Request again').tap();
+        await demo.getByText(/Cache hit/).waitFor();
+        await demo.getByText('1 download', { exact: true }).waitFor();
+        await demo.locator('.samples a').tap();
+        await touch.waitForURL('**/playground/#bengalis');
+        const footer = touch.locator('footer');
+        await footer.getByRole('link', { name: 'Home', exact: true }).tap();
+        await touch.waitForURL((u) => u.pathname === '/' && !u.hash);
+        await footer.getByRole('link', { name: 'Back to top' }).tap();
+        await touch.waitForURL('**/#main');
+        await touch.waitForFunction(() => scrollY === 0);
+        await touch.close();
+      }
+      await page.goto('/');
+      await page.locator('#cache').waitFor();
+      await checkFooter(page, '/');
+      for (const section of ['work', 'playground', 'about']) {
+        await followNav(page, '/' + section + '/');
+        await page.waitForURL(atPath('/' + section));
+        await checkImages(page);
+        assert.equal(
+          await page.locator('nav [aria-current="page"]').textContent(),
+          section[0].toUpperCase() + section.slice(1),
+        );
+        await checkFooter(page, '/' + section + '/');
+      }
+      const noJS = await browser.newPage({
+        baseURL: url,
+        javaScriptEnabled: false,
+        reducedMotion: 'reduce',
+      });
+      noJS.setDefaultTimeout(4500);
+      for (const [route, h1] of [
+        ['/', 'Wasif Siddique.'],
+        ['/work/', 'Work'],
+        ['/about/', 'Hi, I’m Wasif.'],
+        ['/about', 'Hi, I’m Wasif.'],
+        ['/playground/', 'Playground'],
+      ]) {
+        await noJS.goto(route);
+        assert.equal(await noJS.locator('h1').textContent(), h1);
+        await checkFooter(noJS, route);
+        if (route === '/') {
+          await checkContact(noJS);
+          const links = noJS.locator('#experience a[href^="/work/#"]');
+          assert.equal(await links.count(), jobs.length);
+          await links.filter({ hasText: 'Nike' }).click();
+          await noJS.waitForURL(atPath('/work'));
+          const target = new URL(noJS.url()).hash;
+          assert.match(await noJS.locator(target).innerText(), /50M\+ transactions/);
+        }
+      }
+      console.log(
+        engine.name(),
+        'routes, footer, contact, career, inline details, controls, cache, limiter, JS-off verified',
+        JSON.stringify(failures).slice(0, 980),
+      );
+    } finally {
+      await browser.close();
+    }
+  }
 } finally {
-  await browser.close();
   await server?.close();
 }
+assert.equal(failures.length, 0);

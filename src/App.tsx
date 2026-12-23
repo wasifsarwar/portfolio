@@ -1,32 +1,101 @@
+import SiteHeader from './components/SiteHeader';
 import { useEffect } from 'react';
-import Navigation from './components/Navigation';
-import Hero from './components/Hero';
-import Experience from './components/Experience';
+import { ArrowDown, ArrowRight, ArrowUp, House } from 'lucide-react';
+import ContactLinks from './components/ContactLinks';
 import About from './components/About';
+import Globe from './components/Globe';
+import Cache from './components/Cache';
+import { Work, WorkPreview } from './components/Work';
 import Projects from './components/Projects';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
 import './App.css';
 
-export default function App() {
-  useEffect(() => {
-    // A direct visit can resolve the fragment before React mounts the sections.
-    const target = document.getElementById(window.location.hash.slice(1));
-    target?.scrollIntoView?.({ behavior: 'instant' });
-  }, []);
-
+function Home() {
   return (
     <>
-      <a className="skip" href="#main">Skip to content</a>
-      <Navigation />
+      <div className="sky">
+        <section className="wrap opening" aria-labelledby="name">
+          <div className="intro">
+            <h1 id="name">
+              Wasif Siddique<span>.</span>
+            </h1>
+            <p className="role">Backend Engineer</p>
+            <p className="bio">
+              I build distributed systems in <strong>Java and Go</strong>. At{' '}
+              <strong>JPMorgan Chase</strong>, I work on card pricing and financial calculations.
+              Our allocation system supports <strong>1M+ daily payments</strong>.
+            </p>
+            <div className="actions">
+              <a className="primary" href="#experience">
+                Explore my career <ArrowDown size={18} />
+              </a>
+              <a href="/playground/">
+                Side projects <ArrowRight size={17} />
+              </a>
+            </div>
+          </div>
+          <Globe />
+        </section>
+      </div>
+      <WorkPreview />
+      <Cache />
+    </>
+  );
+}
+
+const projectIDs = new Set([
+  'projects',
+  'rate-limiter',
+  'limiter-demo',
+  'dhaka-dash',
+  'sprout',
+  'bengalis',
+  'backend',
+  'gocart',
+  'mindpulse',
+]);
+export default function App({ page = 'home' }: { page?: string }) {
+  useEffect(() => {
+    function redirectLegacyLink() {
+      const id = location.hash.slice(1);
+      if (page !== 'home') return;
+      if (id === 'about') location.replace('/about/');
+      if (projectIDs.has(id)) location.replace('/playground/#' + id);
+    }
+    redirectLegacyLink();
+    const id = location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+    window.addEventListener('hashchange', redirectLegacyLink);
+    return () => window.removeEventListener('hashchange', redirectLegacyLink);
+  }, [page]);
+  return (
+    <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <SiteHeader page={page} />
       <main id="main" tabIndex={-1}>
-        <Hero />
-        <Experience />
-        <Projects />
-        <About />
-        <Contact />
+        {page === 'work' ? (
+          <Work />
+        ) : page === 'playground' ? (
+          <Projects />
+        ) : page === 'about' ? (
+          <About />
+        ) : (
+          <Home />
+        )}
       </main>
-      <Footer />
+      <footer id="contact" tabIndex={-1} className="wrap">
+        <ContactLinks />
+        {page === 'home' ? (
+          <a href="#main">
+            Back to top <ArrowUp size={17} aria-hidden />
+          </a>
+        ) : (
+          <a href="/">
+            <House size={17} aria-hidden /> Home
+          </a>
+        )}
+      </footer>
     </>
   );
 }

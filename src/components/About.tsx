@@ -1,18 +1,37 @@
+import { ArrowUpRight, Mail } from 'lucide-react';
+import { email } from '../profile';
 import './About.css';
 
 export default function About() {
   return (
-    <section id="about" tabIndex={-1} className="wrap section about" aria-labelledby="bio">
-      <img src="/portrait.webp" alt="Wasif Siddique" width="200" height="230" loading="lazy" />
-      <div>
-        <h2 id="bio">About me</h2>
-        <p>I studied aeronautics and astronautics at the University of Washington, with a
-          concentration in computer science. Those interests came together at Axon Air,
-          where I worked on streaming video from drones.</p>
-        <p>Outside work, I keep coming back to two cities. I built a calendar and
-          photo archive for Philadelphia’s Bengali community. Dhaka gave me the setting
-          for a three-lane arcade game I started on a flight.</p>
+    <article className="wrap personal" id="about" aria-labelledby="about-title">
+      <div className="portraitFrame">
+        <img className="portrait" src="/portrait.webp" alt="Wasif Siddique" width="480" height="721" />
       </div>
-    </section>
+      <div className="story">
+        <h1 id="about-title">
+          Hi, I’m Wasif<span>.</span>
+        </h1>
+        <p>
+          I majored in aeronautics and astronautics at the University of Washington. Computer
+          science was my concentration, and it ended up becoming my career.
+        </p>
+        <p>
+          These days, I mentor students through the Washington State Opportunity Scholarship
+          as they figure out their own paths into software.
+        </p>
+        <p>
+          Outside of work, I volunteer at a local cat shelter, spend time at the gym, and
+          catch NBA games whenever I can.
+        </p>
+        <p>
+          I’m always excited to dig into complex backend problems and build systems that
+          stay fast and reliable as demand grows. I’d love to hear what your team is working on.
+        </p>
+        <a className="write" href={'mailto:' + email}>
+          <Mail size={17} /> Write to me <ArrowUpRight size={16} />
+        </a>
+      </div>
+    </article>
   );
 }
