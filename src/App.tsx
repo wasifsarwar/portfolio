@@ -20,9 +20,9 @@ function Home() {
             </h1>
             <p className="role">Backend Engineer</p>
             <p className="bio">
-              I build distributed systems in <strong>Java and Go</strong>. At{' '}
-              <strong>JPMorgan Chase</strong>, I work on card pricing and financial calculations.
-              Our allocation system supports <strong>1M+ daily payments</strong>.
+              I’ve spent over five years building distributed systems in <strong>Java and Go</strong>.
+              At <strong>JPMorgan Chase</strong>, I work on card pricing and the software that
+              allocates <strong>1M+ credit card payments a day</strong>.
             </p>
             <div className="actions">
               <a className="primary" href="#experience">
@@ -54,6 +54,44 @@ const projectIDs = new Set([
   'gocart',
   'mindpulse',
 ]);
+
+function positionOnArrival(page: string) {
+  const { hash } = location;
+  if (!hash && history.state?.beyondY == null) return;
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
+  const returning = navigation?.type === 'back_forward';
+  const savedY = returning && page === 'home' ? history.state?.beyondY : undefined;
+  const target = !returning && hash ? document.getElementById(hash.slice(1)) : null;
+  target?.scrollIntoView({ behavior: 'instant' });
+
+  // Font swaps can move a project. WebKit can also reapply #beyond after restoring Back.
+  if (typeof savedY !== 'number' && !(target && page === 'playground')) return;
+  const controller = new AbortController();
+  const { signal } = controller;
+  const cancel = () => controller.abort();
+  for (const event of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'pagehide']) {
+    window.addEventListener(event, cancel, { signal, passive: true });
+  }
+  async function settle() {
+    await document.fonts.ready;
+    requestAnimationFrame(() => {
+      if (signal.aborted || location.hash !== hash) return;
+      if (target) {
+        target.scrollIntoView({ behavior: 'instant' });
+      } else {
+        window.scrollTo({ top: savedY, behavior: 'instant' });
+        // Don't reuse this position if the next trip starts elsewhere on Home.
+        const { beyondY, ...rest } = history.state;
+        history.replaceState(rest, '');
+      }
+      cancel();
+    });
+  }
+  if (document.readyState === 'complete') settle();
+  else window.addEventListener('pageshow', settle, { signal, once: true });
+  return cancel;
+}
+
 export default function App({ page = 'home' }: { page?: string }) {
   useEffect(() => {
     function redirectLegacyLink() {
@@ -63,10 +101,12 @@ export default function App({ page = 'home' }: { page?: string }) {
       if (projectIDs.has(id)) location.replace('/playground/#' + id);
     }
     redirectLegacyLink();
-    const id = location.hash.slice(1);
-    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+    const cancelPositioning = positionOnArrival(page);
     window.addEventListener('hashchange', redirectLegacyLink);
-    return () => window.removeEventListener('hashchange', redirectLegacyLink);
+    return () => {
+      cancelPositioning?.();
+      window.removeEventListener('hashchange', redirectLegacyLink);
+    };
   }, [page]);
   return (
     <>

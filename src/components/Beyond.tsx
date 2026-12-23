@@ -5,6 +5,10 @@ import './Beyond.css';
 
 const marks = Array.from({ length: 50 }, (_, i) => i);
 
+function rememberPosition() {
+  history.replaceState({ ...history.state, beyondY: window.scrollY }, '');
+}
+
 function RatePreview() {
   const { remaining, free, attempts, blocked, send, reset } = useRateLimiter();
   const retry = Math.ceil(Math.min(...remaining) / 1000);
@@ -28,7 +32,7 @@ function RatePreview() {
   return (
     <article className="ratePreview" aria-labelledby="rateTitle">
       <h3 id="rateTitle">
-        <a href="/playground/#rate-limiter">
+        <a href="/playground/#rate-limiter" onClick={rememberPosition}>
           Rate limiter <ArrowUpRight size={19} aria-hidden />
         </a>
       </h3>
@@ -79,14 +83,14 @@ export default function Beyond() {
       <div className="beyondHeading">
         <h2 id="beyond-title">Beyond work</h2>
         <p>Two backend experiments you can try and a game set in the city where I grew up.</p>
-        <a href="/playground/">
+        <a href="/playground/" onClick={rememberPosition}>
           Explore the Playground <ArrowRight size={17} aria-hidden />
         </a>
       </div>
       <div className="picks">
         <RatePreview />
         <div className="otherPicks">
-          <a href="/playground/#cache">
+          <a href="/playground/#cache" onClick={rememberPosition}>
             <div className="cacheThumb">
               <CachePath
                 saved={['/projects/garden-thumb.webp']}
@@ -101,7 +105,7 @@ export default function Beyond() {
               <p>Request the same image twice and see why it only downloads once.</p>
             </div>
           </a>
-          <a href="/playground/#dhaka-dash">
+          <a href="/playground/#dhaka-dash" onClick={rememberPosition}>
             <img src="/projects/dhaka-run.png" width="384" height="604" alt="" loading="lazy" />
             <div>
               <h3>

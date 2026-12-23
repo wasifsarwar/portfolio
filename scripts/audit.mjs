@@ -65,6 +65,55 @@ async function checkAnchor(page, hash) {
   );
 }
 
+async function checkProjectLandings(browser) {
+  const page = await browser.newPage({ baseURL: url, isMobile: true, hasTouch: true });
+  page.setDefaultTimeout(5000);
+  const settle = () => page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await document.activeViewTransition?.finished;
+  });
+  for (const [width, height] of [[320, 568], [390, 844], [667, 320]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Side projects' }).tap();
+    await page.waitForURL('**/#beyond');
+    await page.waitForFunction(() => {
+      const top = document.querySelector('#beyond').getBoundingClientRect().top;
+      const bar = document.querySelector('header').getBoundingClientRect().bottom;
+      return top >= bar && top <= bar + 13;
+    });
+    await settle();
+    for (const [id, name, action] of [
+      ['cache', 'Image caching', 'button.primary'],
+      ['dhaka-dash', 'Dhaka Dash', '.launch'],
+    ]) {
+      const link = page.locator('#beyond a[href="/playground/#' + id + '"]');
+      await link.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await settle();
+      const start = await page.evaluate(() => scrollY);
+      await link.tap();
+      await page.waitForURL('**/playground/#' + id);
+      await settle();
+      const target = page.locator('#' + id);
+      const header = await page.locator('header').boundingBox();
+      const top = (await target.boundingBox()).y;
+      assert.ok(Math.abs(top - header.height) <= 24, name + ' landed off target at ' + width);
+      for (const el of [target.getByRole('heading', { name, exact: true }), target.locator(action)]) {
+        const box = await el.boundingBox();
+        assert.ok(box.y >= header.height && box.y + box.height <= height, name + ' at ' + width);
+      }
+      await page.goBack();
+      await page.waitForURL('**/#beyond');
+      await page.locator('#experience button.jobRow').first().waitFor();
+      await settle();
+      const end = await page.evaluate(() => scrollY);
+      assert.ok(Math.abs(end - start) <= 2, 'Back from ' + name + ' at ' + width + ': ' + start + ' → ' + end);
+    }
+  }
+  await page.close();
+}
+
 const jobs = [
   ['Nordstrom', 'nordstrom', /automated profile creation/],
   ['Nike', 'nike', /50M\+ transactions/],
@@ -349,6 +398,7 @@ try {
       await page.getByText('Request 4 declined').waitFor();
       await page.getByText('Reset', { exact: true }).click();
       await page.getByText('3 of 3 slots free.').waitFor();
+      if (engine !== firefox) await checkProjectLandings(browser);
       if (engine === chromium) {
         const touch = await browser.newPage({
           baseURL: url,
@@ -419,7 +469,8 @@ try {
         ['/about', 'Hi, I’m Wasif.'],
         ['/playground/', 'Playground'],
       ]) {
-        await noJS.goto(route);
+        // WebKit can report the footer in view before the static page finishes painting.
+        await noJS.goto(route, { waitUntil: engine === webkit ? 'networkidle' : 'load' });
         assert.equal(await noJS.locator('h1').textContent(), h1);
         await checkFooter(noJS, route);
         if (route === '/') {

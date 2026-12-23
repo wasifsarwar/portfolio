@@ -115,11 +115,11 @@ export default function Cache() {
   return (
     <section id="cache" tabIndex={-1} className="wrap lab" aria-labelledby="cache-title">
       <div className="lesson">
-        <h2 id="cache-title">Two requests, one download.</h2>
+        <h2 id="cache-title">Image caching</h2>
         <p>
-          A cache keeps a copy of an answer so the next request can skip a trip to the server.
+          Request the same image twice. The cache saves a copy in this tab, so only the first
+          request reaches the server.
         </p>
-        <p>Try it with my project artwork. Request the same image twice.</p>
       </div>
 
       <div className="samples">

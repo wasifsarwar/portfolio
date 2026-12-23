@@ -13,9 +13,6 @@
 .lesson {
   grid-area: lesson;
 }
-.lesson h2 {
-  max-width: 16ch;
-}
 .lesson p {
   margin-top: 0.9rem;
 }
@@ -256,7 +253,7 @@
     }
   }
 }
-@media (max-width: 56rem) {
+@media (max-width: 56rem), (max-width: 64rem) and (max-height: 30rem) {
   .lab {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'lesson' 'samples' 'diagram' 'buttons' 'result' 'tradeoff';
@@ -286,6 +283,9 @@
   }
 }
 @media (max-width: 38rem) {
+  .lab {
+    padding-top: 1.75rem;
+  }
   .lesson p {
     line-height: 1.6;
     margin-top: 0.65rem;
@@ -313,6 +313,48 @@
   }
   .totals > * + *::before {
     margin-inline: 0.35em;
+  }
+}
+/* Short landscape screens need the request button alongside the diagram. */
+@media (min-width: 35rem) and (max-width: 64rem) and (max-height: 30rem) {
+  .lab {
+    max-width: none;
+    padding-top: 1rem;
+    grid-template-columns: 18rem minmax(0, 1fr);
+    column-gap: 1.5rem;
+    grid-template-areas:
+      'lesson lesson'
+      'samples diagram'
+      'buttons diagram'
+      'result result'
+      'tradeoff tradeoff';
+  }
+  .lesson p {
+    max-width: none;
+    margin-top: 0.5rem;
+    line-height: 1.5;
+  }
+  .samples {
+    margin-top: 0.5rem;
+  }
+  .lab .reader {
+    justify-content: space-between;
+    font-size: var(--small);
+    gap: 0.5rem;
+  }
+  .reader button:first-child {
+    min-width: 10.5rem;
+    min-height: 44px;
+    padding-inline: 1rem;
+  }
+  .cachePath {
+    justify-self: center;
+    max-width: 22rem;
+    padding-block: 0;
+  }
+  .pathLabels {
+    grid-template-columns: repeat(3, 1fr);
+    font-size: var(--small);
   }
 }
 @media (max-width: 23rem) {

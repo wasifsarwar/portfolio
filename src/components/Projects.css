@@ -21,9 +21,16 @@
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
+/* Open a linked demo directly, without animating through intervening projects. */
+html:has(#projects :is(article, section):target) {
+  scroll-behavior: auto;
+}
 #projects article,
 #backend {
   scroll-margin-top: 1.5rem;
+}
+#projects .gallery article {
+  scroll-margin-top: 1rem;
 }
 #projects article img {
   display: block;
@@ -104,6 +111,7 @@
 .case-study video {
   width: 100%;
   height: auto;
+  aspect-ratio: 1008 / 868;
   display: block;
   border-radius: 0.75rem;
 }
@@ -204,6 +212,8 @@
     max-width: 32rem;
     margin-inline: auto;
   }
+}
+@media (max-width: 55rem), (max-width: 64rem) and (max-height: 30rem) {
   .gallery {
     grid-template-columns: minmax(0, 1fr);
     gap: 2.5rem;
@@ -229,13 +239,11 @@
     font-size: 0.8rem;
     column-gap: 0.5rem;
   }
-  .projects-heading.backend-heading {
-    margin-bottom: 0.75rem;
-  }
-
   .feature .question {
     font-size: 1.125rem;
   }
+}
+@media (max-width: 35rem) {
   .gallery article {
     display: block;
   }
