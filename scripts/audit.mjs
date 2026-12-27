@@ -65,6 +65,41 @@ async function checkAnchor(page, hash) {
   );
 }
 
+async function checkLargeText(browser) {
+  const page = await browser.newPage({
+    baseURL: url,
+    viewport: { width: 320, height: 740 },
+    reducedMotion: 'reduce',
+  });
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    for (const standard of [20, 32]) {
+      await cdp.send('Page.setFontSizes', { fontSizes: { standard } });
+      for (const path of ['/', '/work/', '/playground/', '/about/']) {
+        await page.goto(path);
+        await page.evaluate(() => document.fonts.ready);
+        const { clearance, overflow, overlap } = await page.evaluate(() => {
+          const root = document.documentElement;
+          const labels = [...document.querySelectorAll('.stop span')].map((el) => el.getBoundingClientRect());
+          return {
+            clearance: parseFloat(getComputedStyle(root).scrollPaddingTop) -
+              document.querySelector('header').getBoundingClientRect().height,
+            overflow: root.scrollWidth - innerWidth,
+            overlap: labels.some((a, i) => labels.slice(i + 1).some((b) =>
+              a.right > b.left && a.top < b.bottom && b.top < a.bottom,
+            )),
+          };
+        });
+        assert.ok(Math.abs(clearance) < 1, 'Wrong sticky header offset at ' + standard + 'px on ' + path);
+        assert.ok(overflow <= 0, 'Horizontal overflow at ' + standard + 'px on ' + path);
+        assert.ok(!overlap, 'Overlapping career years at ' + standard + 'px');
+      }
+    }
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkProjectLandings(browser) {
   const page = await browser.newPage({ baseURL: url, isMobile: true, hasTouch: true });
   page.setDefaultTimeout(5000);
@@ -298,6 +333,16 @@ try {
               await page.locator('#career-axon').waitFor({ state: 'hidden' });
             }
           }
+          if (width <= 390 && name === 'work') {
+            await page.locator('.skillsLink').click();
+            await checkAnchor(page, '#skills');
+          }
+          if (width <= 390 && name === 'playground') {
+            for (const hash of ['#rate-limiter', '#cache', '#backend', '#games']) {
+              await page.locator('.projects-heading nav a[href="' + hash + '"]').click();
+              await checkAnchor(page, hash);
+            }
+          }
           if ([1440, 390, 375].includes(width)) await checkFooter(page, route);
           if (name === 'home' && width === 320) {
             await page.getByRole('link', { name: 'Explore my career' }).click();
@@ -400,6 +445,7 @@ try {
       await page.getByText('3 of 3 slots free.').waitFor();
       if (engine !== firefox) await checkProjectLandings(browser);
       if (engine === chromium) {
+        await checkLargeText(browser);
         const touch = await browser.newPage({
           baseURL: url,
           viewport: { width: 390, height: 844 },

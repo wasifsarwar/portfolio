@@ -219,6 +219,40 @@
   }
 }
 
+/* Reserve both rows in the anchor offset when larger type wraps navigation. */
+@media (max-width: 19rem) {
+  @supports selector(:popover-open) {
+    :root {
+      --nav-row: max(44px, 1.8rem);
+      --header-height: calc(2 * var(--nav-row) + 1px);
+    }
+    .siteBar {
+      position: relative;
+      width: calc(100% - 2rem);
+    }
+    .siteBrand {
+      position: absolute;
+      top: 0;
+      height: var(--nav-row);
+    }
+    .siteBar nav {
+      width: 100%;
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-content: space-between;
+      grid-auto-rows: var(--nav-row);
+      gap: 0;
+    }
+    .siteToggle {
+      grid-column: 1 / -1;
+      justify-self: end;
+    }
+    .siteResume svg {
+      display: none;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .siteHeader {
     view-transition-name: nav;

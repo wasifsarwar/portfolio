@@ -305,6 +305,37 @@
     --radius: 1.6rem;
   }
 }
+/* Separate neighboring dates at large text sizes without changing the slider steps. */
+@media (max-width: 19rem) {
+  .milestones {
+    --radius: 1.55rem;
+    height: 5.25rem;
+  }
+  .rail {
+    top: 50%;
+  }
+  .stop span {
+    top: 1.5rem;
+  }
+  .stop:nth-child(even) span {
+    top: auto;
+    bottom: 1.5rem;
+  }
+  .employers {
+    overflow-wrap: anywhere;
+  }
+  .jobRow {
+    grid-template-columns: 1fr auto;
+  }
+  .jobRow .jobYear,
+  .jobRow strong,
+  .jobRow .jobRole {
+    grid-area: auto / 1;
+  }
+  .jobRow svg {
+    grid-area: 1 / 2 / 4;
+  }
+}
 @media (scripting: none) {
   .milestones,
   .timelineHint {

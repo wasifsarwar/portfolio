@@ -32,7 +32,9 @@ try {
     const ctx = globe.getContext('2d');
     ctx.setTransform(2.5, 0, 0, 2.5, globe.width / 2, globe.height / 2);
     drawGlobe(ctx, -92, -1, 1);
-    card.append(document.querySelector('.brand'), intro, domain, globe);
+    const brand = document.querySelector('.siteBrand');
+    if (!brand) throw new Error('Missing wordmark for the link preview');
+    card.append(brand, intro, domain, globe);
     document.body.replaceChildren(card);
   });
   await page.addStyleTag({ content: `
@@ -43,7 +45,7 @@ try {
       height: 630px;
       padding: 52px 0 52px 72px;
     }
-    .brand { font-size: 40px; }
+    .siteBrand { font-size: 40px; }
     h1 { max-width: 480px; font-size: 112px; line-height: .97; }
     .role { margin-top: 20px; font-size: 44px; }
     .sky > p { font-size: 24px; }

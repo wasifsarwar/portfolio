@@ -1,6 +1,5 @@
 import { ArrowUpRight, Mail } from 'lucide-react';
 import { email } from '../profile';
-import './About.css';
 
 export default function About() {
   return (

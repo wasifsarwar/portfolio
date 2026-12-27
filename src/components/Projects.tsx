@@ -93,9 +93,12 @@ export default function Projects() {
     <section id="projects" tabIndex={-1} className="wrap section" aria-labelledby="work">
       <div className="projects-heading">
         <h1 id="work">Playground</h1>
-        <a href="#backend">
-          More backend projects <ArrowDown size={16} />
-        </a>
+        <nav aria-label="Playground sections">
+          <a href="#rate-limiter">Rate limiter <ArrowDown size={16} /></a>
+          <a href="#cache">Image caching <ArrowDown size={16} /></a>
+          <a href="#backend">Backend projects <ArrowDown size={16} /></a>
+          <a href="#games">Games &amp; more <ArrowDown size={16} /></a>
+        </nav>
       </div>
 
       <article id="rate-limiter" className="feature" tabIndex={-1} aria-labelledby="limiter-title">
@@ -204,7 +207,7 @@ export default function Projects() {
         </div>
       </article>
 
-      <div className="projects-heading backend-heading">
+      <div className="projects-heading backend-heading" id="games" tabIndex={-1}>
         <h2>Games and community</h2>
       </div>
       <div className="gallery">

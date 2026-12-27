@@ -46,17 +46,6 @@ strong {
   color: var(--ink);
   font-weight: 520;
 }
-:root {
-  --display: 'Newsreader Variable', Georgia, serif;
-  --small: 0.875rem;
-  --project-title: clamp(1.25rem, 1.6vw, 1.45rem);
-  --surface: #101113;
-  --accent: #ff853f;
-  --hot: #ffae77;
-  --text: #c1c3c8;
-  --line: #313338;
-  --section-space: clamp(3rem, 6vw, 5.5rem);
-}
 .sectionTop,
 .actions,
 footer,
@@ -70,8 +59,7 @@ footer,
 }
 .intro h1 span,
 .role,
-.sectionTop a,
-.career aside a {
+.sectionTop a {
   color: var(--accent);
 }
 .sky {
@@ -155,11 +143,6 @@ h1 {
 .primary:hover {
   background: var(--hot);
   color: var(--surface);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .actions a:hover .lucide-arrow-right {
-    translate: 3px 0;
-  }
 }
 .actions a:nth-child(2) svg {
   color: var(--accent);
@@ -252,13 +235,11 @@ footer,
   gap: 1rem;
   flex-wrap: wrap;
 }
-.sectionTop a,
-.career aside a {
+.sectionTop a {
   font-size: 0.93rem;
   font-weight: 500;
 }
-.sectionTop a:hover,
-.career aside a:hover {
+.sectionTop a:hover {
   color: var(--hot);
 }
 .workgrid time {
@@ -288,6 +269,9 @@ footer a:hover {
 }
 .career {
   padding-block: 3.25rem;
+}
+.skillsLink {
+  display: none;
 }
 .workgrid {
   margin-top: 2.6rem;
@@ -392,6 +376,12 @@ footer a:hover {
   .career {
     padding-block: 2.4rem;
   }
+  .skillsLink {
+    display: inline-flex;
+  }
+  .workResume {
+    display: none;
+  }
   .workgrid {
     padding-top: 2rem;
     margin-top: 2rem;
@@ -401,6 +391,31 @@ footer a:hover {
     order: 2;
     border-top: 1px solid var(--line);
     padding-top: 1.8rem;
+  }
+}
+@media (max-width: 19rem) {
+  .wrap {
+    width: 90%;
+  }
+  .opening {
+    padding-block: 1.5rem;
+  }
+  .intro h1 {
+    font-size: min(2.25rem, 21vw);
+  }
+  .story h1,
+  .projects-heading h1 {
+    font-size: min(2.25rem, 18vw);
+  }
+  .placeStories {
+    grid-row: 2;
+  }
+  .placeStory b {
+    margin-inline: 0;
+    font-size: 1.2rem;
+  }
+  .workgrid h2 {
+    font-size: 1.4rem;
   }
 }
 @media (max-width: 38rem) {

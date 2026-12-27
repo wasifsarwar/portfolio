@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowRight, ArrowUpRight, Minus, Plus } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Minus, Plus } from 'lucide-react';
 import { resume } from '../profile';
 import { jobs, type Job } from './jobs';
 import './Timeline.css';
@@ -138,12 +138,15 @@ export function Work() {
     <section id="experience" className="wrap career">
       <div className="sectionTop">
         <h1>Work</h1>
-        <a href={resume} target="_blank" rel="noreferrer">
+        <a className="skillsLink" href="#skills">
+          Technical skills <ArrowDown size={17} aria-hidden />
+        </a>
+        <a className="workResume" href={resume} target="_blank" rel="noreferrer">
           Open résumé <ArrowUpRight size={17} />
         </a>
       </div>
       <div className="workgrid">
-        <aside>
+        <aside id="skills" tabIndex={-1}>
           <h2>Technical skills</h2>
           <dl>
             <dt>Languages</dt>

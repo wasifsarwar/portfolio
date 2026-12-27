@@ -217,8 +217,12 @@ export default function Globe() {
       if (disposed || !ctx) return;
       cancelAnimationFrame(frame);
       const ratio = Math.min(2, window.devicePixelRatio || 1);
-      el.width = Math.max(1, Math.round(el.clientWidth * ratio));
-      el.height = Math.round((el.width * 540) / 640);
+      const width = Math.max(1, Math.round(el.clientWidth * ratio));
+      const height = Math.round((width * 540) / 640);
+      if (el.width !== width || el.height !== height) {
+        el.width = width;
+        el.height = height;
+      }
       const scale = el.width / 640;
       ctx.setTransform(scale, 0, 0, scale, el.width / 2, el.height / 2);
       render(performance.now());
@@ -245,13 +249,18 @@ export default function Globe() {
         width="640"
         height="540"
         onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return;
           startX.current = e.clientX;
           e.currentTarget.setPointerCapture(e.pointerId);
         }}
         onPointerCancel={() => {
           startX.current = null;
         }}
+        onLostPointerCapture={() => {
+          startX.current = null;
+        }}
         onPointerUp={(e) => {
+          if (!e.isPrimary) return;
           if (startX.current !== null && Math.abs(startX.current - e.clientX) > 28)
             change(startX.current > e.clientX ? 1 : -1);
           startX.current = null;

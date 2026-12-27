@@ -45,6 +45,7 @@ const vite = await createServer({
 try {
   const { default: App } = await vite.ssrLoadModule('/src/App.tsx');
   const html = (await readFile('build/index.html', 'utf8')).replaceAll('/og-image.png', '/' + imageName);
+  const manifest = JSON.parse(await readFile('build/.vite/manifest.json', 'utf8'));
   const root = '<div id="root"></div>';
   if (!html.includes(root)) throw new Error('Missing empty portfolio root in Vite output');
   const descriptions = {
@@ -65,6 +66,15 @@ try {
               'content="' + name + ' · Wasif Siddique — Backend Engineer |',
             )
             .replaceAll('https://wasifsiddique.com/"', 'https://wasifsiddique.com' + path + '"');
+    // Load interactive code alongside the document, without a client-side router.
+    if (page === 'home' || page === 'playground') {
+      const entry = manifest['src/' + page + '.tsx'];
+      const scripts = (entry.imports ?? []).map(
+        (key) => '<link rel="modulepreload" crossorigin href="/' + manifest[key].file + '" />',
+      );
+      scripts.push('<script type="module" crossorigin src="/' + entry.file + '"></script>');
+      template = template.replace('</head>', scripts.join('\n    ') + '\n  </head>');
+    }
     const description = descriptions[page];
     if (description) {
       template = template.replace(

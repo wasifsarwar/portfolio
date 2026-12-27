@@ -371,6 +371,37 @@
     font-size: 0.8rem;
   }
 }
+@media (max-width: 19rem) {
+  .lab .picker {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+  .picker img {
+    width: 100%;
+  }
+  .pathLabels {
+    margin-top: 0.5rem;
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+    font-size: var(--small);
+  }
+  .pathLabels > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .pathLabels small {
+    margin-top: 0;
+  }
+  .totals > * + *::before {
+    content: none;
+  }
+  .cacheResult .totals {
+    gap: 0.25rem 0.5rem;
+  }
+}
 @media (scripting: none) {
   .lab .reader,
   .samples,

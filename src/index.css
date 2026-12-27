@@ -4,14 +4,18 @@
 
 :root {
   color-scheme: dark;
-  --surface: #101112;
+  --surface: #101113;
   --panel: #191b1d;
   --ink: #faf8f5;
-  --text: #bcbdc0;
+  --text: #c1c3c8;
   --muted: #a3a5a9;
-  --line: #303234;
-  --accent: #ff792e;
-  --hot: #ff995a;
+  --line: #313338;
+  --accent: #ff853f;
+  --hot: #ffae77;
+  --display: 'Newsreader Variable', Georgia, serif;
+  --small: 0.875rem;
+  --project-title: clamp(1.25rem, 1.6vw, 1.45rem);
+  --section-space: clamp(3rem, 6vw, 5.5rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --mono: 'JetBrains Mono', monospace;
   background: var(--surface);
@@ -117,7 +121,6 @@ button:active {
 }
 
 @media (scripting: none) {
-  .nav .toggle,
   .limiter .demo-actions {
     display: none;
   }
@@ -129,7 +132,7 @@ button:active {
   .primary {
     border: 1px solid ButtonText;
   }
-  .nav [aria-current] {
+  .siteBar [aria-current] {
     text-decoration: underline;
   }
 }

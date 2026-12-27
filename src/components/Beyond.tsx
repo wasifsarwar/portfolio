@@ -3,7 +3,25 @@ import CachePath from './CachePath';
 import { useRateLimiter, windowMs } from './useRateLimiter';
 import './Beyond.css';
 
-const marks = Array.from({ length: 50 }, (_, i) => i);
+// Fifty 200 ms ticks, with a longer stroke at each full second.
+const ticks = (
+  <>
+    <path d="M2.5 14H500" strokeDasharray="5 5" strokeWidth="17" />
+    <path d="M2.5 14H500" strokeDasharray="5 45" strokeWidth="27" />
+  </>
+);
+
+function SlotMeter({ ms }: { ms: number }) {
+  const lit = Math.ceil((ms / windowMs) * 50);
+  return (
+    <svg className="ticks" aria-hidden="true" viewBox="0 0 500 28" preserveAspectRatio="none">
+      <g>{ticks}</g>
+      <g className="lit" style={{ clipPath: `inset(0 ${100 - lit * 2}% 0 0)` }}>
+        {ticks}
+      </g>
+    </svg>
+  );
+}
 
 function rememberPosition() {
   history.replaceState({ ...history.state, beyondY: window.scrollY }, '');
@@ -44,11 +62,7 @@ function RatePreview() {
         {remaining.map((ms, i) => (
           <li key={i} className={ms ? 'inUse' : undefined}>
             <span>Slot {i + 1}</span>
-            <span className="ticks" aria-hidden="true">
-              {marks.map((tick) => (
-                <i key={tick} className={tick * (windowMs / marks.length) < ms ? 'lit' : undefined} />
-              ))}
-            </span>
+            <SlotMeter ms={ms} />
             <span className="slotTime">{ms ? (Math.ceil(ms / 100) / 10).toFixed(1) + 's' : 'Open'}</span>
           </li>
         ))}
